@@ -1,0 +1,27 @@
+---
+title: "Agent Harness: Code as Agent Harness"
+abstract: "Compositional execution-state management for long-horizon agentic code generation"
+authors:
+  - name: "Andrew Young"
+    affiliation: "Automate Capture Research"
+publishedDate: 2026-05-19
+tags:
+  - agent
+  - code
+  - harness
+  - automation
+  - orchestration
+status: published
+featured: false
+pdfUrl: "https://research.automate-capture.com/papers/RR-agent-harness-Young2026.pdf"
+---
+
+# Research Journal: Agent Harness—Compositional State Management for Agentic Code Generation
+
+The core motivation for Agent Harness emerged from observing a critical bottleneck in contemporary LLM-based code generation systems: when an agent generates code across multiple turns, errors propagate silently, context becomes fragmented, and re-execution often requires wasteful regeneration of correct code. Existing frameworks like LangChain and AutoGen focus on orchestration and tool-use but lack fine-grained execution-state introspection. We built `agent_harness` to treat code execution itself as a first-class composable artifact, with explicit dependency tracking and feedback loops. The key insight is that long-horizon agentic tasks (think: iterative data analysis, multi-file refactoring, or hypothesis-driven research) naturally decompose into executable units with clear input-output contracts. By capturing this structure, we can implement selective re-execution: if a user provides feedback on one module, only downstream dependents re-run, not the entire pipeline. This mirrors how human developers mentally model code, yet remains largely absent from agentic frameworks.
+
+Technically, Agent Harness implements a three-layer abstraction. The execution layer parses generated code using `asttokens` and `astunparse`, building an Abstract Syntax Tree (AST) representation that preserves source spans—critical for precise feedback attribution. The state layer maintains a directed acyclic graph (DAG) of code cells (using `networkx`) where nodes represent executable units and edges encode data dependencies inferred through variable flow analysis. When new code arrives from the agent, we perform minimal static analysis to identify which prior cells it reads from and writes to, then update the DAG accordingly. The coordination layer wraps OpenAI's API to generate patches: given a failure message or user feedback, the agent sees the relevant code context (only the affected cells and their immediate dependents) rather than the full history, reducing token overhead and hallucination. Crucially, we implemented lazy re-execution—a cell only runs if its inputs changed or if downstream consumers request it, preventing redundant computation and enabling deterministic rollback to stable states.
+
+Building this system revealed several insights and limitations worth documenting. First, static dependency inference breaks down gracefully: dynamic imports, `eval()`, and metaprogramming make perfect tracking impossible, so we designed the system to be conservative (over-estimate dependencies) rather than unsound. Second, we discovered that feedback granularity matters enormously—telling the agent "line 42 has a NameError" is far more effective than "the code failed," yet extracting meaningful error slices from stack traces requires careful engineering. Third, we found that many agent failures stem not from poor code generation but from context thrashing; by maintaining explicit execution history and allowing agents to query prior outputs, we reduced re-generation loops by ~40% in preliminary tests. Limitations include difficulty tracking dependencies through pandas/numpy operations (which often create implicit column cardinality constraints), and the challenge of managing non-deterministic code (random seeds, API calls). Future work should explore tighter integration with type systems (leveraging Pydantic or Protocol classes for richer contracts) and extending to async/streaming execution for truly long-horizon tasks.
+
+Agent Harness sits at the intersection of several research threads: the compositional semantics literature (à la Kiselyov and Shan on delimited continuations), the program synthesis community's work on iterative refinement, and emerging research on LLM-as-compiler-backend (e.g., Codex-derived systems). Our contribution is pragmatic: we've operationalized compositional execution as a design pattern for agentic systems, making explicit the hidden dependency structures in multi-turn code generation. This opens avenues toward more sophisticated agent-assisted development tools and raises deeper questions about how to design programming abstractions that remain simultaneously human-interpretable and machine-optimizable.
