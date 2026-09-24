@@ -9,9 +9,9 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/Lumi-node/agent-harness/blob/main/LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue.svg" alt="License"></a>
-  <a href="https://github.com/Lumi-node/agent-harness"><img src="https://img.shields.io/badge/python->=3.10-blue.svg" alt="Python"></a>
-  <a href="https://github.com/Lumi-node/agent-harness"><img src="https://img.shields.io/badge/tests-268-green.svg" alt="Tests"></a>
+  <a href="https://github.com/Automate-Capture/agent-harness/blob/master/LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue.svg" alt="License"></a>
+  <a href="https://github.com/Automate-Capture/agent-harness"><img src="https://img.shields.io/badge/python->=3.10-blue.svg" alt="Python"></a>
+  <a href="https://github.com/Automate-Capture/agent-harness"><img src="https://img.shields.io/badge/tests-268-green.svg" alt="Tests"></a>
 </p>
 
 ---
@@ -150,7 +150,7 @@ pytest tests/
 
 ## Contributing
 
-Contributions welcome! Please open issues and pull requests on [GitHub](https://github.com/Lumi-node/agent-harness). See docs at [lumi-node.github.io/agent-harness](https://lumi-node.github.io/agent-harness/).
+Contributions welcome! Please open issues and pull requests on [GitHub](https://github.com/Automate-Capture/agent-harness). See docs at [automate-capture.github.io/agent-harness](https://automate-capture.github.io/agent-harness/).
 
 ## License
 

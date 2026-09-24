@@ -1,10 +1,10 @@
 site_name: Agent Harness
-site_url: https://lumi-node.github.io/agent-harness/
+site_url: https://automate-capture.github.io/agent-harness/
 site_description: "Compositional execution-state management for long-horizon agentic code generation"
 site_author: Andrew Young
-repo_url: https://github.com/Lumi-node/agent-harness
-repo_name: Lumi-node/agent-harness
-edit_uri: edit/main/docs/
+repo_url: https://github.com/Automate-Capture/agent-harness
+repo_name: Automate-Capture/agent-harness
+edit_uri: edit/master/docs/
 
 theme:
   name: material
@@ -62,7 +62,7 @@ markdown_extensions:
 extra:
   social:
     - icon: fontawesome/brands/github
-      link: https://github.com/Lumi-node/agent-harness
+      link: https://github.com/Automate-Capture/agent-harness
   generator: false
 
 extra_css:

@@ -39,10 +39,10 @@ docs = [
 ]
 
 [project.urls]
-Homepage = "https://github.com/Lumi-node/agent-harness"
-Documentation = "https://lumi-node.github.io/agent-harness/"
-Repository = "https://github.com/Lumi-node/agent-harness"
-Issues = "https://github.com/Lumi-node/agent-harness/issues"
+Homepage = "https://github.com/Automate-Capture/agent-harness"
+Documentation = "https://automate-capture.github.io/agent-harness/"
+Repository = "https://github.com/Automate-Capture/agent-harness"
+Issues = "https://github.com/Automate-Capture/agent-harness/issues"
 
 [tool.ruff]
 line-length = 100
