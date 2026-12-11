@@ -1,157 +1,128 @@
+# Agent Harness
+
+Agent Harness is a small Python library that keeps the code steps an AI agent has written as a graph of what reads what, so that after a failure only the steps that failed or depend on a failed one need to run again.
+
+> **Status:** an experimental implementation from the Research Radar pipeline, installed from source. It is about 480 lines, has one test file with 33 test functions, and records no measurements: nothing here shows how much re-execution it saves in practice. The paper in the repository is a design write-up, not an evaluation. Published code alone does not establish independent reproduction or production readiness.
+
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+[![Python 3.10+](https://img.shields.io/badge/python-3.10%2B-blue.svg)](pyproject.toml)
+[![Docs](https://img.shields.io/badge/docs-mkdocs-informational.svg)](https://automate-capture.github.io/agent-harness/)
+
 <p align="center">
-  <img src="assets/hero.jpg" alt="Agent Harness" width="900">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/assets/figures/replay-dark.svg">
+    <img src="docs/assets/figures/replay-light.svg" alt="Three code steps kept as a graph: load, then scale, then total. The scale step fails with a NameError because k is not defined. The harness diagnoses the failing line, produces a patched version of the step, and replays only scale and total, because load already succeeded." width="780">
+  </picture>
 </p>
 
-<h1 align="center">Agent Harness</h1>
+A code-writing agent usually works in steps: load the data, transform it, summarise it. Each step uses names created by earlier ones. When step two fails and gets fixed, a plain loop runs everything again. Agent Harness records each step in an *execution state graph* (a directed graph with one node per step and an edge where one step reads a name another wrote). It runs steps in a shared namespace and captures output and errors, reads a failure back to the line and the names involved, offers a patch for the step, and lists which steps need to run again (those marked stale, failed or not yet run), in dependency order.
 
-<p align="center">
-  <strong>Compositional execution-state management for long-horizon agentic code generation.</strong>
-</p>
-
-<p align="center">
-  <a href="https://github.com/Automate-Capture/agent-harness/blob/master/LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue.svg" alt="License"></a>
-  <a href="https://github.com/Automate-Capture/agent-harness"><img src="https://img.shields.io/badge/python->=3.10-blue.svg" alt="Python"></a>
-  <a href="https://github.com/Automate-Capture/agent-harness"><img src="https://img.shields.io/badge/tests-268-green.svg" alt="Tests"></a>
-</p>
-
----
-
-Agent Harness provides a robust framework for managing execution state in long-horizon agentic code generation loops. It tracks data dependencies across code steps, intelligently detects which steps need re-execution after feedback, generates targeted patches, and replays only the affected subgraph—enabling efficient iterative refinement of generated code.
-
-Built for AI agent systems that must handle stateful, multi-turn code synthesis with automatic error recovery and deterministic replay semantics. Integrates seamlessly with LLM-based feedback loops, AST analysis, and execution sandboxes.
-
----
-
-## Quick Start
+## Install
 
 ```bash
-pip install agent-harness
+git clone https://github.com/Automate-Capture/agent-harness.git
+cd agent-harness
+pip install -e ".[dev]"
+pip install networkx
 ```
 
+Python 3.10 or later. The repository is `agent-harness`; the Python package is **`agent_harness`** (in `src/`). `networkx` is imported by `esg.py` but is not listed in `pyproject.toml`, so install it yourself. The optional LLM patch path also needs `openai`, which is not listed either.
+
+## Try it
+
 ```python
+from agent_harness.dependency_analyzer import DependencyAnalyzer
 from agent_harness.esg import ExecutionStateGraph
-from agent_harness.executor import Executor
-from agent_harness.feedback_interpreter import diagnose
-from agent_harness.patch_generator import generate_patch
+from agent_harness.executor import StepExecutor
+from agent_harness.feedback_interpreter import FeedbackInterpreter
+from agent_harness.patch_generator import PatchGenerator
 
-# Create an execution state graph
+steps = [
+    ("load", "data = [1, 2, 3]"),
+    ("scale", "scaled = [v * k for v in data]"),
+    ("total", "total = sum(scaled)"),
+]
+
 esg = ExecutionStateGraph()
+executor = StepExecutor(esg)
+for step_id, source in steps:
+    esg.add_step(step_id, source)
+for src, dst in DependencyAnalyzer.infer_edges(steps):
+    esg.add_edge(src, dst)
 
-# Add and execute steps
-step_id = esg.add_step("step_0", "x = 5\ny = x + 3")
-executor = Executor(namespace={})
-result = executor.execute(step_id, "x = 5\ny = x + 3")
+executor.execute("load", steps[0][1])
+result = executor.execute("scale", steps[1][1])
+print(result.status.value, result.exception_type, result.exception_msg)
 
-# Record outputs and track dependencies
-esg.record_output(step_id, result.namespace)
+diagnosis = FeedbackInterpreter.diagnose(result, esg)
+print(diagnosis.failing_line, diagnosis.implicated_variables)
 
-# Add dependent steps with automatic edge detection
-step_id_2 = esg.add_step("step_1", "z = y * 2")
-esg.add_edge("step_0", "step_1")
+patch = PatchGenerator().generate_patch(steps[1][1], f"{result.exception_type}: {result.exception_msg}")
+print(patch.explanation)
 
-# Diagnose failures and generate patches
-diagnosis = diagnose(result, esg)
-patch = generate_patch(diagnosis, esg)
-
-# Replay affected subgraph
-stale_steps = esg.mark_stale("step_0")
-replay_order = esg.replay_from("step_0")
+# Use your own fix (the rule-based patch only sets k = None), then replay.
+fixed = "k = 2\nscaled = [v * k for v in data]"
+esg.add_step("scale", fixed)               # replacing a step drops its edges
+esg.add_edge("load", "scale")
+esg.add_edge("scale", "total")
+print(esg.replay_from("scale"))            # ['scale', 'total']
+executor.execute("scale", fixed)
+print(esg.replay_from("scale"))            # ['total']
 ```
 
-## What Can You Do?
+Printed when run once against this repository:
 
-### Dependency Tracking
-Automatically infer read/write dependencies across code steps using AST analysis. Track which variables each step consumes and produces.
-
-```python
-from agent_harness.dependency_analyzer import get_reads, get_writes, infer_edges
-
-reads = get_reads("z = y * 2")  # {'y'}
-writes = get_writes("x = 5; y = x + 3")  # {'x', 'y'}
-
-steps = [("step_0", "x = 5"), ("step_1", "y = x + 3")]
-edges = infer_edges(steps)  # [('step_0', 'step_1')]
+```
+FAILED NameError name 'k' is not defined
+scaled = [v * k for v in data] ['v', 'k', 'data']
+Initialized undefined variable 'k' to None
+['scale', 'total']
+['total']
 ```
 
-### Intelligent Re-execution
-Query ancestor steps needed to recompute a variable, mark stale steps, and replay only affected subgraphs.
+Two details visible here. Replacing a step with `add_step` removes the old node together with its edges, so they are added again. And the rule-based patch only initialises the missing name to `None`, which is why the example supplies its own fix.
 
-```python
-ancestors = esg.get_ancestors("step_2", {"x"})
-stale = esg.mark_stale("step_0")
-subgraph = esg.get_subgraph_from("step_1")
-```
+## How it works
 
-### Feedback-Driven Patching
-Diagnose execution failures and generate targeted code patches from error feedback.
+| Piece | File | What it does |
+|---|---|---|
+| `DependencyAnalyzer` | `dependency_analyzer.py` | Parses source with `ast`; `get_reads`, `get_writes`, and `infer_edges(steps)` which links each step to the last earlier step that wrote a name it reads. |
+| `ExecutionStateGraph` | `esg.py` | A `networkx` graph. A node's id is the step id plus a hash of its source, with status `PENDING`, `RUNNING`, `SUCCESS`, `FAILED` or `STALE`. |
+| `StepExecutor` | `executor.py` | `exec`s a step in one shared namespace, captures stdout, stderr, the exception and its line, and records the result in the graph. |
+| `FeedbackInterpreter` | `feedback_interpreter.py` | `diagnose(step_result, esg)` returns a `DiagnosisReport`: the failing line, the names it reads, and earlier steps that wrote those names. |
+| `PatchGenerator` | `patch_generator.py` | `generate_patch(original_source, error_description)` returns a `PatchResult`. With `OPENAI_API_KEY` set it asks an OpenAI chat model (default `gpt-4o`) for a minimal fix; without it, a small rule-based fallback. |
 
-```python
-diagnosis = diagnose(step_result, esg)
-patch = generate_patch(diagnosis, esg)
-```
+`replay_from(step_id)` walks the step and everything downstream in dependency order and returns those that are `STALE`, `PENDING` or `FAILED`. `mark_stale(step_id)` sets a step and its descendants to `STALE`.
 
-## Architecture
+Limits to know about, from reading the code. Steps run with `exec` in the current process, so they are not sandboxed. `diagnose` suggests as `recommended_patch_target` the last earlier step that wrote one of the implicated names; in the example that is `load`, although the missing name is in `scale`. The rule-based patch recognises only an undefined name. The LLM path was not run for this README.
 
-Agent Harness organizes execution state as a directed acyclic graph (DAG) where each node represents a code step and edges represent data dependencies.
+## Reference
 
-**ExecutionStateGraph** (`esg.py`) manages the DAG, tracking step metadata, output namespaces, and staleness. **DependencyAnalyzer** (`dependency_analyzer.py`) uses AST introspection to infer variable read/write patterns and automatically detect dependencies. **Executor** (`executor.py`) runs steps in isolated namespaces and captures results. **FeedbackInterpreter** (`feedback_interpreter.py`) analyzes execution failures to produce diagnostic reports. **PatchGenerator** (`patch_generator.py`) synthesizes code patches from diagnoses.
-
-The flow: steps are added → dependencies inferred → steps executed → outputs recorded → feedback triggers diagnosis → patches generated → staleness propagated → subgraph replayed.
-
-## API Reference
-
-### ExecutionStateGraph
+`ExecutionStateGraph` (`esg.py`):
 
 ```python
 esg = ExecutionStateGraph()
-step_id = esg.add_step(step_id: str, source: str) -> str
-esg.record_output(step_id: str, namespace: dict)
-esg.add_edge(src_step_id: str, dst_step_id: str) -> None
-ancestors = esg.get_ancestors(step_id: str, variable_names: set[str] | None = None) -> list[str]
-subgraph = esg.get_subgraph_from(step_id: str) -> list[str]
-esg.mark_stale(step_id: str) -> None
-replay_order = esg.replay_from(step_id: str) -> list[str]
-node = esg.get_node(step_id: str) -> dict[str, Any]
-graph = esg.graph() -> nx.DiGraph
+node_id = esg.add_step(step_id, source)              # returns "<step_id>:<hash>"
+esg.add_edge(src_step_id, dst_step_id)
+esg.record_output(step_id, outputs, stdout, stderr, status, wall_time)  # the executor calls this
+esg.get_node(step_id)                                # dict of the node's fields
+esg.get_ancestors(step_id, variable_names=None)      # list of step ids
+esg.get_subgraph_from(step_id)                       # step and descendants, in order
+esg.mark_stale(step_id)                              # returns None
+esg.replay_from(step_id)                             # list of step ids to run again
+esg.graph                                            # property: the networkx DiGraph
 ```
 
-### Executor
+`StepExecutor(esg).execute(step_id, source)` returns a `StepResult` (pydantic) with `step_id`, `status`, `stdout`, `stderr`, `exception_type`, `exception_msg`, `failing_lineno` and `outputs_snapshot`. The shared namespace is `executor.namespace`.
 
-```python
-executor = Executor(namespace={})
-result = executor.execute(step_id: str, source: str) -> StepResult
-ns = result.namespace  # dict[str, Any]
-```
+### Tests
 
-### Feedback & Patches
+`tests/test_agent_harness.py` (pytest; `pip install -e ".[dev]"` then `pytest tests/`).
 
-```python
-diagnosis = diagnose(step_result: StepResult, esg: ExecutionStateGraph) -> DiagnosisReport
-patch = generate_patch(diagnosis: DiagnosisReport, esg: ExecutionStateGraph) -> PatchResult
-```
+## Paper
 
-### Dependency Analysis
+The repository includes a short paper by the project author, `paper/main.tex` (title: "Code as Agent Harness: A Compositional Execution-State Management System for Long-Horizon Agentic Code Generation"; no PDF is committed, only the LaTeX source and its build files), and `docs/research.md` with the same title. Neither names an external paper this code reimplements. The documentation site is at <https://automate-capture.github.io/agent-harness/>.
 
-```python
-from agent_harness.dependency_analyzer import get_reads, get_writes, infer_edges
+## Contributing and licence
 
-reads = get_reads(source: str) -> set[str]
-writes = get_writes(source: str) -> set[str]
-edges = infer_edges(steps: list[tuple[str, str]]) -> list[tuple[str, str]]
-```
-
-## Testing
-
-Agent Harness includes 268 comprehensive tests. Run the full suite with:
-
-```bash
-pytest tests/
-```
-
-## Contributing
-
-Contributions welcome! Please open issues and pull requests on [GitHub](https://github.com/Automate-Capture/agent-harness). See docs at [automate-capture.github.io/agent-harness](https://automate-capture.github.io/agent-harness/).
-
-## License
-
-MIT License — see [LICENSE](LICENSE) for details.
+See [CONTRIBUTING.md](CONTRIBUTING.md). MIT licence: [LICENSE](LICENSE).
