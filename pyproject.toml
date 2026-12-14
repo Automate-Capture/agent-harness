@@ -5,7 +5,7 @@ build-backend = "hatchling.build"
 [project]
 name = "agent-harness"
 version = "0.1.0"
-description = "Compositional execution-state management for long-horizon agentic code generation"
+description = "Execution state graph for agent-written Python steps: dependency inference, failure diagnosis and a replay list"
 readme = "README.md"
 license = "MIT"
 requires-python = ">=3.10"
@@ -25,9 +25,13 @@ classifiers = [
 ]
 dependencies = [
     "pydantic>=2.0",
+    "networkx>=3.0",
 ]
 
 [project.optional-dependencies]
+llm = [
+    "openai>=1.0",
+]
 dev = [
     "pytest>=7.0",
     "pytest-cov",
