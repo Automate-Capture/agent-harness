@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Compositional execution-state management for long-horizon agentic code generation">
+        <meta name="description" content="Execution state graph for agent-written Python steps: dependency inference, failure diagnosis and a replay list">
       
       
         <meta name="author" content="Andrew Young">
@@ -678,7 +678,7 @@
   <a href="#development-setup" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Development Setup
+        Development setup
       
     </span>
   </a>
@@ -689,7 +689,7 @@
   <a href="#running-tests" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Running Tests
+        Running tests
       
     </span>
   </a>
@@ -700,7 +700,7 @@
   <a href="#code-style" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Code Style
+        Code style
       
     </span>
   </a>
@@ -708,10 +708,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#pull-request-process" class="md-nav__link">
+  <a href="#pull-requests" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Pull Request Process
+        Pull requests
       
     </span>
   </a>
@@ -722,7 +722,7 @@
   <a href="#reporting-issues" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Reporting Issues
+        Reporting issues
       
     </span>
   </a>
@@ -767,7 +767,7 @@
   <a href="#development-setup" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Development Setup
+        Development setup
       
     </span>
   </a>
@@ -778,7 +778,7 @@
   <a href="#running-tests" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Running Tests
+        Running tests
       
     </span>
   </a>
@@ -789,7 +789,7 @@
   <a href="#code-style" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Code Style
+        Code style
       
     </span>
   </a>
@@ -797,10 +797,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#pull-request-process" class="md-nav__link">
+  <a href="#pull-requests" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Pull Request Process
+        Pull requests
       
     </span>
   </a>
@@ -811,7 +811,7 @@
   <a href="#reporting-issues" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Reporting Issues
+        Reporting issues
       
     </span>
   </a>
@@ -839,37 +839,25 @@
 
 
 <h1 id="contributing">Contributing<a class="headerlink" href="#contributing" title="Permanent link">&para;</a></h1>
-<p>Thank you for your interest in contributing to Agent Harness!</p>
-<h2 id="development-setup">Development Setup<a class="headerlink" href="#development-setup" title="Permanent link">&para;</a></h2>
+<h2 id="development-setup">Development setup<a class="headerlink" href="#development-setup" title="Permanent link">&para;</a></h2>
 <div class="language-bash highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>git<span class="w"> </span>clone<span class="w"> </span>https://github.com/Automate-Capture/agent-harness.git
 <a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="nb">cd</span><span class="w"> </span>agent-harness
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>pip<span class="w"> </span>install<span class="w"> </span>-e<span class="w"> </span><span class="s2">&quot;.[dev]&quot;</span>
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>pip<span class="w"> </span>install<span class="w"> </span>-e<span class="w"> </span><span class="s2">".[dev]"</span>
 </code></pre></div>
-<h2 id="running-tests">Running Tests<a class="headerlink" href="#running-tests" title="Permanent link">&para;</a></h2>
+<h2 id="running-tests">Running tests<a class="headerlink" href="#running-tests" title="Permanent link">&para;</a></h2>
 <div class="language-bash highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>pytest<span class="w"> </span>tests/
 </code></pre></div>
-<h2 id="code-style">Code Style<a class="headerlink" href="#code-style" title="Permanent link">&para;</a></h2>
-<ul>
-<li>Follow PEP 8 conventions</li>
-<li>Add type hints to all function signatures</li>
-<li>Write docstrings (Google style) for public functions</li>
-<li>Include unit tests for new functionality</li>
-</ul>
-<h2 id="pull-request-process">Pull Request Process<a class="headerlink" href="#pull-request-process" title="Permanent link">&para;</a></h2>
+<h2 id="code-style">Code style<a class="headerlink" href="#code-style" title="Permanent link">&para;</a></h2>
+<p>The repository configures <code>ruff</code> in <code>pyproject.toml</code> (line length 100, rules E, F, W, I, UP). Add tests for new behaviour.</p>
+<h2 id="pull-requests">Pull requests<a class="headerlink" href="#pull-requests" title="Permanent link">&para;</a></h2>
 <ol>
-<li>Fork the repository</li>
-<li>Create a feature branch (<code>git checkout -b feature/your-feature</code>)</li>
-<li>Make your changes with tests</li>
-<li>Run the test suite: <code>pytest tests/</code></li>
-<li>Commit with a descriptive message</li>
-<li>Push and open a Pull Request</li>
+<li>Fork the repository and create a branch.</li>
+<li>Make the change with a test.</li>
+<li>Run <code>pytest tests/</code>.</li>
+<li>Open a pull request.</li>
 </ol>
-<h2 id="reporting-issues">Reporting Issues<a class="headerlink" href="#reporting-issues" title="Permanent link">&para;</a></h2>
-<p>Please include:
-- Description of the problem
-- Steps to reproduce
-- Expected vs actual behavior
-- Python version and OS</p>
+<h2 id="reporting-issues">Reporting issues<a class="headerlink" href="#reporting-issues" title="Permanent link">&para;</a></h2>
+<p>Include a description of the problem, the steps to reproduce it, the expected and actual behaviour, and the Python version and operating system.</p>
 
 
 

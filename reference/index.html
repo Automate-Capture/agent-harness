@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Compositional execution-state management for long-horizon agentic code generation">
+        <meta name="description" content="Execution state graph for agent-written Python steps: dependency inference, failure diagnosis and a replay list">
       
       
         <meta name="author" content="Andrew Young">
@@ -82,7 +82,7 @@
     <div data-md-component="skip">
       
         
-        <a href="#agent-harness-api-reference" class="md-skip">
+        <a href="#api-reference" class="md-skip">
           Skip to content
         </a>
       
@@ -623,22 +623,33 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
-  <a href="#module-dependency_analyzer" class="md-nav__link">
+  <a href="#agent_harnessdependency_analyzerdependencyanalyzer" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Module: dependency_analyzer
+        agent_harness.dependency_analyzer.DependencyAnalyzer
       
     </span>
   </a>
   
-    <nav class="md-nav" aria-label="Module: dependency_analyzer">
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#agent_harnessesg" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        agent_harness.esg
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="agent_harness.esg">
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
-  <a href="#get_readssource-str-setstr" class="md-nav__link">
+  <a href="#stepstatus" class="md-nav__link">
     <span class="md-ellipsis">
       
-        get_reads(source: str) -&gt; set[str]
+        StepStatus
       
     </span>
   </a>
@@ -646,21 +657,10 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#get_writessource-str-setstr" class="md-nav__link">
+  <a href="#executionstategraph" class="md-nav__link">
     <span class="md-ellipsis">
       
-        get_writes(source: str) -&gt; set[str]
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#infer_edgessteps-listtuplestr-str-listtuplestr-str" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        infer_edges(steps: list[tuple[str, str]]) -&gt; list[tuple[str, str]]
+        ExecutionStateGraph()
       
     </span>
   </a>
@@ -673,22 +673,22 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#module-esg" class="md-nav__link">
+  <a href="#agent_harnessexecutor" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Module: esg
+        agent_harness.executor
       
     </span>
   </a>
   
-    <nav class="md-nav" aria-label="Module: esg">
+    <nav class="md-nav" aria-label="agent_harness.executor">
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
-  <a href="#class-stepstatusenumenum" class="md-nav__link">
+  <a href="#stepresult-pydantic-model" class="md-nav__link">
     <span class="md-ellipsis">
       
-        class StepStatus(enum.Enum)
+        StepResult (pydantic model)
       
     </span>
   </a>
@@ -696,88 +696,10 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#class-executionstategraph" class="md-nav__link">
+  <a href="#stepexecutoresg" class="md-nav__link">
     <span class="md-ellipsis">
       
-        class ExecutionStateGraph
-      
-    </span>
-  </a>
-  
-    <nav class="md-nav" aria-label="class ExecutionStateGraph">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#graphself-nxdigraph" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        graph(self) -&gt; nx.DiGraph
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#add_stepself-step_id-str-source-str-str" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        add_step(self, step_id: str, source: str) -&gt; str
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#get_nodeself-step_id-str-dictstr-any" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        get_node(self, step_id: str) -&gt; dict[str, Any]
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#add_edgeself-src_step_id-str-dst_step_id-str-none" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        add_edge(self, src_step_id: str, dst_step_id: str) -&gt; None
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#record_outputself-step_id-str-output-dictstr-any-status-stepstatus-none" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        record_output(self, step_id: str, output: dict[str, Any], status: StepStatus) -&gt; None
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#get_ancestorsself-step_id-str-variable_names-setstr-none-none-liststr" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        get_ancestors(self, step_id: str, variable_names: set[str] | None = None) -&gt; list[str]
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#get_subgraph_fromself-step_id-str-liststr" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        get_subgraph_from(self, step_id: str) -&gt; list[str]
+        StepExecutor(esg)
       
     </span>
   </a>
@@ -786,6 +708,79 @@
         
       </ul>
     </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#agent_harnessfeedback_interpreter" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        agent_harness.feedback_interpreter
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="agent_harness.feedback_interpreter">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#diagnosisreport-pydantic-model" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        DiagnosisReport (pydantic model)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#feedbackinterpreterdiagnosestep_result-esg-diagnosisreport" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        FeedbackInterpreter.diagnose(step_result, esg) -&gt; DiagnosisReport
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#agent_harnesspatch_generator" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        agent_harness.patch_generator
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="agent_harness.patch_generator">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#patchresult-pydantic-model" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        PatchResult (pydantic model)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#patchgeneratorapi_keynone-base_urlnone-modelgpt-4o" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        PatchGenerator(api_key=None, base_url=None, model="gpt-4o")
+      
+    </span>
+  </a>
   
 </li>
         
@@ -883,22 +878,33 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
-  <a href="#module-dependency_analyzer" class="md-nav__link">
+  <a href="#agent_harnessdependency_analyzerdependencyanalyzer" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Module: dependency_analyzer
+        agent_harness.dependency_analyzer.DependencyAnalyzer
       
     </span>
   </a>
   
-    <nav class="md-nav" aria-label="Module: dependency_analyzer">
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#agent_harnessesg" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        agent_harness.esg
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="agent_harness.esg">
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
-  <a href="#get_readssource-str-setstr" class="md-nav__link">
+  <a href="#stepstatus" class="md-nav__link">
     <span class="md-ellipsis">
       
-        get_reads(source: str) -&gt; set[str]
+        StepStatus
       
     </span>
   </a>
@@ -906,21 +912,10 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#get_writessource-str-setstr" class="md-nav__link">
+  <a href="#executionstategraph" class="md-nav__link">
     <span class="md-ellipsis">
       
-        get_writes(source: str) -&gt; set[str]
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#infer_edgessteps-listtuplestr-str-listtuplestr-str" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        infer_edges(steps: list[tuple[str, str]]) -&gt; list[tuple[str, str]]
+        ExecutionStateGraph()
       
     </span>
   </a>
@@ -933,22 +928,22 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#module-esg" class="md-nav__link">
+  <a href="#agent_harnessexecutor" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Module: esg
+        agent_harness.executor
       
     </span>
   </a>
   
-    <nav class="md-nav" aria-label="Module: esg">
+    <nav class="md-nav" aria-label="agent_harness.executor">
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
-  <a href="#class-stepstatusenumenum" class="md-nav__link">
+  <a href="#stepresult-pydantic-model" class="md-nav__link">
     <span class="md-ellipsis">
       
-        class StepStatus(enum.Enum)
+        StepResult (pydantic model)
       
     </span>
   </a>
@@ -956,88 +951,10 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#class-executionstategraph" class="md-nav__link">
+  <a href="#stepexecutoresg" class="md-nav__link">
     <span class="md-ellipsis">
       
-        class ExecutionStateGraph
-      
-    </span>
-  </a>
-  
-    <nav class="md-nav" aria-label="class ExecutionStateGraph">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#graphself-nxdigraph" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        graph(self) -&gt; nx.DiGraph
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#add_stepself-step_id-str-source-str-str" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        add_step(self, step_id: str, source: str) -&gt; str
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#get_nodeself-step_id-str-dictstr-any" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        get_node(self, step_id: str) -&gt; dict[str, Any]
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#add_edgeself-src_step_id-str-dst_step_id-str-none" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        add_edge(self, src_step_id: str, dst_step_id: str) -&gt; None
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#record_outputself-step_id-str-output-dictstr-any-status-stepstatus-none" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        record_output(self, step_id: str, output: dict[str, Any], status: StepStatus) -&gt; None
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#get_ancestorsself-step_id-str-variable_names-setstr-none-none-liststr" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        get_ancestors(self, step_id: str, variable_names: set[str] | None = None) -&gt; list[str]
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#get_subgraph_fromself-step_id-str-liststr" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        get_subgraph_from(self, step_id: str) -&gt; list[str]
+        StepExecutor(esg)
       
     </span>
   </a>
@@ -1046,6 +963,79 @@
         
       </ul>
     </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#agent_harnessfeedback_interpreter" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        agent_harness.feedback_interpreter
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="agent_harness.feedback_interpreter">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#diagnosisreport-pydantic-model" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        DiagnosisReport (pydantic model)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#feedbackinterpreterdiagnosestep_result-esg-diagnosisreport" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        FeedbackInterpreter.diagnose(step_result, esg) -&gt; DiagnosisReport
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#agent_harnesspatch_generator" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        agent_harness.patch_generator
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="agent_harness.patch_generator">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#patchresult-pydantic-model" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        PatchResult (pydantic model)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#patchgeneratorapi_keynone-base_urlnone-modelgpt-4o" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        PatchGenerator(api_key=None, base_url=None, model="gpt-4o")
+      
+    </span>
+  </a>
   
 </li>
         
@@ -1074,181 +1064,123 @@
   
 
 
-<h1 id="agent-harness-api-reference">Agent Harness API Reference<a class="headerlink" href="#agent-harness-api-reference" title="Permanent link">&para;</a></h1>
-<p>A Python package implementing a compositional execution-state management system for long-horizon agentic code generation loops, with full dependency tracking, feedback-driven patch generation, and selective re-execution.</p>
-<p><strong>Package:</strong> <code>agent_harness</code><br />
-<strong>Python Version:</strong> 3.8+<br />
-<strong>Dependencies:</strong> <code>networkx</code>, <code>asttokens</code>, <code>astunparse</code>, <code>openai</code>, <code>pydantic</code>, <code>pytest</code></p>
-<hr />
-<h2 id="module-dependency_analyzer">Module: <code>dependency_analyzer</code><a class="headerlink" href="#module-dependency_analyzer" title="Permanent link">&para;</a></h2>
-<p>Analyzes code dependencies by extracting variable reads and writes, and inferring data flow edges between execution steps.</p>
-<h3 id="get_readssource-str-setstr"><code>get_reads(source: str) -&gt; set[str]</code><a class="headerlink" href="#get_readssource-str-setstr" title="Permanent link">&para;</a></h3>
-<p>Extracts the set of variable names that are <strong>read</strong> (referenced) in the given source code.</p>
-<p><strong>Parameters:</strong>
-- <code>source</code> (str): Python source code as a string</p>
-<p><strong>Returns:</strong>
-- <code>set[str]</code>: Set of variable names that are read in the code</p>
-<p><strong>Example:</strong>
-<div class="language-python highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">agent_harness.dependency_analyzer</span><span class="w"> </span><span class="kn">import</span> <span class="n">get_reads</span>
+<h1 id="api-reference">API Reference<a class="headerlink" href="#api-reference" title="Permanent link">&para;</a></h1>
+<p>Package <code>agent_harness</code> (version <code>0.1.0</code>), Python 3.10 or later, dependencies <code>pydantic</code> and <code>networkx</code>. Import each class from its module.</p>
+<h2 id="agent_harnessdependency_analyzerdependencyanalyzer"><code>agent_harness.dependency_analyzer.DependencyAnalyzer</code><a class="headerlink" href="#agent_harnessdependency_analyzerdependencyanalyzer" title="Permanent link">&para;</a></h2>
+<p>All methods are static.</p>
+<table>
+<thead>
+<tr>
+<th>Method</th>
+<th>Returns</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>get_reads(source: str)</code></td>
+<td><code>set[str]</code></td>
+<td>Names loaded; for an attribute, its root name. Raises <code>SyntaxError</code> on invalid source.</td>
+</tr>
+<tr>
+<td><code>get_writes(source: str)</code></td>
+<td><code>set[str]</code></td>
+<td>Names stored or deleted, augmented-assignment targets, and the root name of an attribute store.</td>
+</tr>
+<tr>
+<td><code>infer_edges(steps: list[tuple[str, str]])</code></td>
+<td><code>list[tuple[str, str]]</code></td>
+<td>Steps are <code>(step_id, source)</code> in order. An edge <code>(a, b)</code> means <code>b</code> reads a name whose last earlier writer is <code>a</code>.</td>
+</tr>
+</tbody>
+</table>
+<div class="language-python highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">agent_harness.dependency_analyzer</span><span class="w"> </span><span class="kn">import</span> <span class="n">DependencyAnalyzer</span>
 <a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="n">code</span> <span class="o">=</span> <span class="s2">&quot;result = x + y&quot;</span>
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="n">reads</span> <span class="o">=</span> <span class="n">get_reads</span><span class="p">(</span><span class="n">code</span><span class="p">)</span>
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="nb">print</span><span class="p">(</span><span class="n">reads</span><span class="p">)</span>  <span class="c1"># {&#39;x&#39;, &#39;y&#39;}</span>
-</code></pre></div></p>
-<hr />
-<h3 id="get_writessource-str-setstr"><code>get_writes(source: str) -&gt; set[str]</code><a class="headerlink" href="#get_writessource-str-setstr" title="Permanent link">&para;</a></h3>
-<p>Extracts the set of variable names that are <strong>written</strong> (assigned) in the given source code.</p>
-<p><strong>Parameters:</strong>
-- <code>source</code> (str): Python source code as a string</p>
-<p><strong>Returns:</strong>
-- <code>set[str]</code>: Set of variable names that are assigned in the code</p>
-<p><strong>Example:</strong>
-<div class="language-python highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">agent_harness.dependency_analyzer</span><span class="w"> </span><span class="kn">import</span> <span class="n">get_writes</span>
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="n">code</span> <span class="o">=</span> <span class="s2">&quot;result = x + y</span><span class="se">\n</span><span class="s2">output = result * 2&quot;</span>
-<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="n">writes</span> <span class="o">=</span> <span class="n">get_writes</span><span class="p">(</span><span class="n">code</span><span class="p">)</span>
-<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a><span class="nb">print</span><span class="p">(</span><span class="n">writes</span><span class="p">)</span>  <span class="c1"># {&#39;result&#39;, &#39;output&#39;}</span>
-</code></pre></div></p>
-<hr />
-<h3 id="infer_edgessteps-listtuplestr-str-listtuplestr-str"><code>infer_edges(steps: list[tuple[str, str]]) -&gt; list[tuple[str, str]]</code><a class="headerlink" href="#infer_edgessteps-listtuplestr-str-listtuplestr-str" title="Permanent link">&para;</a></h3>
-<p>Infers data flow dependencies between execution steps by analyzing variable reads and writes.</p>
-<p><strong>Parameters:</strong>
-- <code>steps</code> (list[tuple[str, str]]): List of (step_id, source_code) tuples</p>
-<p><strong>Returns:</strong>
-- <code>list[tuple[str, str]]</code>: List of (src_step_id, dst_step_id) edges representing data dependencies</p>
-<p><strong>Example:</strong>
-<div class="language-python highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">agent_harness.dependency_analyzer</span><span class="w"> </span><span class="kn">import</span> <span class="n">infer_edges</span>
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>
-<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="n">steps</span> <span class="o">=</span> <span class="p">[</span>
-<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a>    <span class="p">(</span><span class="s2">&quot;step1&quot;</span><span class="p">,</span> <span class="s2">&quot;x = 10&quot;</span><span class="p">),</span>
-<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a>    <span class="p">(</span><span class="s2">&quot;step2&quot;</span><span class="p">,</span> <span class="s2">&quot;y = x + 5&quot;</span><span class="p">),</span>
-<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a>    <span class="p">(</span><span class="s2">&quot;step3&quot;</span><span class="p">,</span> <span class="s2">&quot;z = y * 2&quot;</span><span class="p">)</span>
-<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a><span class="p">]</span>
-<a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a><span class="n">edges</span> <span class="o">=</span> <span class="n">infer_edges</span><span class="p">(</span><span class="n">steps</span><span class="p">)</span>
-<a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a><span class="nb">print</span><span class="p">(</span><span class="n">edges</span><span class="p">)</span>  <span class="c1"># [(&#39;step1&#39;, &#39;step2&#39;), (&#39;step2&#39;, &#39;step3&#39;)]</span>
-</code></pre></div></p>
-<hr />
-<h2 id="module-esg">Module: <code>esg</code><a class="headerlink" href="#module-esg" title="Permanent link">&para;</a></h2>
-<p>Manages the Execution State Graph (ESG), a directed acyclic graph representing the execution history, dependencies, and status of code steps.</p>
-<h3 id="class-stepstatusenumenum"><code>class StepStatus(enum.Enum)</code><a class="headerlink" href="#class-stepstatusenumenum" title="Permanent link">&para;</a></h3>
-<p>Enumeration representing the execution status of a step.</p>
-<p><strong>Members:</strong>
-- <code>PENDING</code>: Step has not been executed
-- <code>EXECUTING</code>: Step is currently executing
-- <code>SUCCESS</code>: Step executed successfully
-- <code>FAILED</code>: Step execution failed
-- <code>STALE</code>: Step output is invalidated due to upstream changes</p>
-<p><strong>Example:</strong>
-<div class="language-python highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">agent_harness.esg</span><span class="w"> </span><span class="kn">import</span> <span class="n">StepStatus</span>
-<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>
-<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a><span class="n">status</span> <span class="o">=</span> <span class="n">StepStatus</span><span class="o">.</span><span class="n">SUCCESS</span>
-<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a><span class="nb">print</span><span class="p">(</span><span class="n">status</span><span class="o">.</span><span class="n">name</span><span class="p">)</span>  <span class="c1"># &#39;SUCCESS&#39;</span>
-<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a><span class="nb">print</span><span class="p">(</span><span class="n">status</span><span class="o">.</span><span class="n">value</span><span class="p">)</span>  <span class="c1"># &#39;success&#39;</span>
-</code></pre></div></p>
-<hr />
-<h3 id="class-executionstategraph"><code>class ExecutionStateGraph</code><a class="headerlink" href="#class-executionstategraph" title="Permanent link">&para;</a></h3>
-<p>Manages the execution state graph with methods for adding steps, tracking dependencies, and managing re-execution.</p>
-<h4 id="graphself-nxdigraph"><code>graph(self) -&gt; nx.DiGraph</code><a class="headerlink" href="#graphself-nxdigraph" title="Permanent link">&para;</a></h4>
-<p>Returns the underlying NetworkX directed graph representation of the execution state.</p>
-<p><strong>Returns:</strong>
-- <code>nx.DiGraph</code>: NetworkX directed graph object</p>
-<p><strong>Example:</strong>
-<div class="language-python highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">agent_harness.esg</span><span class="w"> </span><span class="kn">import</span> <span class="n">ExecutionStateGraph</span>
-<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>
-<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a><span class="n">esg</span> <span class="o">=</span> <span class="n">ExecutionStateGraph</span><span class="p">()</span>
-<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a><span class="n">esg</span><span class="o">.</span><span class="n">add_step</span><span class="p">(</span><span class="s2">&quot;step1&quot;</span><span class="p">,</span> <span class="s2">&quot;x = 10&quot;</span><span class="p">)</span>
-<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a><span class="n">nx_graph</span> <span class="o">=</span> <span class="n">esg</span><span class="o">.</span><span class="n">graph</span><span class="p">()</span>
-<a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a><span class="nb">print</span><span class="p">(</span><span class="n">nx_graph</span><span class="o">.</span><span class="n">nodes</span><span class="p">())</span>
-</code></pre></div></p>
-<hr />
-<h4 id="add_stepself-step_id-str-source-str-str"><code>add_step(self, step_id: str, source: str) -&gt; str</code><a class="headerlink" href="#add_stepself-step_id-str-source-str-str" title="Permanent link">&para;</a></h4>
-<p>Adds a new execution step to the graph with the provided source code.</p>
-<p><strong>Parameters:</strong>
-- <code>step_id</code> (str): Unique identifier for the step
-- <code>source</code> (str): Python source code for the step</p>
-<p><strong>Returns:</strong>
-- <code>str</code>: The step_id that was added</p>
-<p><strong>Example:</strong>
-<div class="language-python highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">agent_harness.esg</span><span class="w"> </span><span class="kn">import</span> <span class="n">ExecutionStateGraph</span>
-<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>
-<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a><span class="n">esg</span> <span class="o">=</span> <span class="n">ExecutionStateGraph</span><span class="p">()</span>
-<a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a><span class="n">step_id</span> <span class="o">=</span> <span class="n">esg</span><span class="o">.</span><span class="n">add_step</span><span class="p">(</span><span class="s2">&quot;step1&quot;</span><span class="p">,</span> <span class="s2">&quot;x = 10&quot;</span><span class="p">)</span>
-<a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a><span class="nb">print</span><span class="p">(</span><span class="n">step_id</span><span class="p">)</span>  <span class="c1"># &#39;step1&#39;</span>
-</code></pre></div></p>
-<hr />
-<h4 id="get_nodeself-step_id-str-dictstr-any"><code>get_node(self, step_id: str) -&gt; dict[str, Any]</code><a class="headerlink" href="#get_nodeself-step_id-str-dictstr-any" title="Permanent link">&para;</a></h4>
-<p>Retrieves metadata and state information for a specific step node.</p>
-<p><strong>Parameters:</strong>
-- <code>step_id</code> (str): Identifier of the step</p>
-<p><strong>Returns:</strong>
-- <code>dict[str, Any]</code>: Dictionary containing node attributes (source, status, output, etc.)</p>
-<p><strong>Example:</strong>
-<div class="language-python highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">agent_harness.esg</span><span class="w"> </span><span class="kn">import</span> <span class="n">ExecutionStateGraph</span>
-<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a>
-<a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a><span class="n">esg</span> <span class="o">=</span> <span class="n">ExecutionStateGraph</span><span class="p">()</span>
-<a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a><span class="n">esg</span><span class="o">.</span><span class="n">add_step</span><span class="p">(</span><span class="s2">&quot;step1&quot;</span><span class="p">,</span> <span class="s2">&quot;x = 10&quot;</span><span class="p">)</span>
-<a id="__codelineno-6-5" name="__codelineno-6-5" href="#__codelineno-6-5"></a><span class="n">node</span> <span class="o">=</span> <span class="n">esg</span><span class="o">.</span><span class="n">get_node</span><span class="p">(</span><span class="s2">&quot;step1&quot;</span><span class="p">)</span>
-<a id="__codelineno-6-6" name="__codelineno-6-6" href="#__codelineno-6-6"></a><span class="nb">print</span><span class="p">(</span><span class="n">node</span><span class="p">[</span><span class="s1">&#39;source&#39;</span><span class="p">])</span>  <span class="c1"># &#39;x = 10&#39;</span>
-</code></pre></div></p>
-<hr />
-<h4 id="add_edgeself-src_step_id-str-dst_step_id-str-none"><code>add_edge(self, src_step_id: str, dst_step_id: str) -&gt; None</code><a class="headerlink" href="#add_edgeself-src_step_id-str-dst_step_id-str-none" title="Permanent link">&para;</a></h4>
-<p>Adds a directed edge representing a data dependency from source step to destination step.</p>
-<p><strong>Parameters:</strong>
-- <code>src_step_id</code> (str): Source step identifier
-- <code>dst_step_id</code> (str): Destination step identifier</p>
-<p><strong>Returns:</strong>
-- <code>None</code></p>
-<p><strong>Example:</strong>
-<div class="language-python highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">agent_harness.esg</span><span class="w"> </span><span class="kn">import</span> <span class="n">ExecutionStateGraph</span>
-<a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a>
-<a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a><span class="n">esg</span> <span class="o">=</span> <span class="n">ExecutionStateGraph</span><span class="p">()</span>
-<a id="__codelineno-7-4" name="__codelineno-7-4" href="#__codelineno-7-4"></a><span class="n">esg</span><span class="o">.</span><span class="n">add_step</span><span class="p">(</span><span class="s2">&quot;step1&quot;</span><span class="p">,</span> <span class="s2">&quot;x = 10&quot;</span><span class="p">)</span>
-<a id="__codelineno-7-5" name="__codelineno-7-5" href="#__codelineno-7-5"></a><span class="n">esg</span><span class="o">.</span><span class="n">add_step</span><span class="p">(</span><span class="s2">&quot;step2&quot;</span><span class="p">,</span> <span class="s2">&quot;y = x + 5&quot;</span><span class="p">)</span>
-<a id="__codelineno-7-6" name="__codelineno-7-6" href="#__codelineno-7-6"></a><span class="n">esg</span><span class="o">.</span><span class="n">add_edge</span><span class="p">(</span><span class="s2">&quot;step1&quot;</span><span class="p">,</span> <span class="s2">&quot;step2&quot;</span><span class="p">)</span>
-</code></pre></div></p>
-<hr />
-<h4 id="record_outputself-step_id-str-output-dictstr-any-status-stepstatus-none"><code>record_output(self, step_id: str, output: dict[str, Any], status: StepStatus) -&gt; None</code><a class="headerlink" href="#record_outputself-step_id-str-output-dictstr-any-status-stepstatus-none" title="Permanent link">&para;</a></h4>
-<p>Records the execution output and status for a completed step.</p>
-<p><strong>Parameters:</strong>
-- <code>step_id</code> (str): Identifier of the step
-- <code>output</code> (dict[str, Any]): Dictionary of variable names to output values
-- <code>status</code> (StepStatus): Execution status of the step</p>
-<p><strong>Returns:</strong>
-- <code>None</code></p>
-<p><strong>Example:</strong>
-<div class="language-python highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">agent_harness.esg</span><span class="w"> </span><span class="kn">import</span> <span class="n">ExecutionStateGraph</span><span class="p">,</span> <span class="n">StepStatus</span>
-<a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a>
-<a id="__codelineno-8-3" name="__codelineno-8-3" href="#__codelineno-8-3"></a><span class="n">esg</span> <span class="o">=</span> <span class="n">ExecutionStateGraph</span><span class="p">()</span>
-<a id="__codelineno-8-4" name="__codelineno-8-4" href="#__codelineno-8-4"></a><span class="n">esg</span><span class="o">.</span><span class="n">add_step</span><span class="p">(</span><span class="s2">&quot;step1&quot;</span><span class="p">,</span> <span class="s2">&quot;x = 10&quot;</span><span class="p">)</span>
-<a id="__codelineno-8-5" name="__codelineno-8-5" href="#__codelineno-8-5"></a><span class="n">esg</span><span class="o">.</span><span class="n">record_output</span><span class="p">(</span><span class="s2">&quot;step1&quot;</span><span class="p">,</span> <span class="p">{</span><span class="s2">&quot;x&quot;</span><span class="p">:</span> <span class="mi">10</span><span class="p">},</span> <span class="n">StepStatus</span><span class="o">.</span><span class="n">SUCCESS</span><span class="p">)</span>
-</code></pre></div></p>
-<hr />
-<h4 id="get_ancestorsself-step_id-str-variable_names-setstr-none-none-liststr"><code>get_ancestors(self, step_id: str, variable_names: set[str] | None = None) -&gt; list[str]</code><a class="headerlink" href="#get_ancestorsself-step_id-str-variable_names-setstr-none-none-liststr" title="Permanent link">&para;</a></h4>
-<p>Retrieves all ancestor steps that contribute to the specified step's inputs, optionally filtered by variable names.</p>
-<p><strong>Parameters:</strong>
-- <code>step_id</code> (str): Identifier of the step
-- <code>variable_names</code> (set[str] | None): Optional set of variable names to filter ancestors by. If None, all ancestors are returned.</p>
-<p><strong>Returns:</strong>
-- <code>list[str]</code>: List of ancestor step identifiers</p>
-<p><strong>Example:</strong>
-<div class="language-python highlight"><pre><span></span><code><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">agent_harness.esg</span><span class="w"> </span><span class="kn">import</span> <span class="n">ExecutionStateGraph</span>
-<a id="__codelineno-9-2" name="__codelineno-9-2" href="#__codelineno-9-2"></a>
-<a id="__codelineno-9-3" name="__codelineno-9-3" href="#__codelineno-9-3"></a><span class="n">esg</span> <span class="o">=</span> <span class="n">ExecutionStateGraph</span><span class="p">()</span>
-<a id="__codelineno-9-4" name="__codelineno-9-4" href="#__codelineno-9-4"></a><span class="n">esg</span><span class="o">.</span><span class="n">add_step</span><span class="p">(</span><span class="s2">&quot;step1&quot;</span><span class="p">,</span> <span class="s2">&quot;x = 10&quot;</span><span class="p">)</span>
-<a id="__codelineno-9-5" name="__codelineno-9-5" href="#__codelineno-9-5"></a><span class="n">esg</span><span class="o">.</span><span class="n">add_step</span><span class="p">(</span><span class="s2">&quot;step2&quot;</span><span class="p">,</span> <span class="s2">&quot;y = x + 5&quot;</span><span class="p">)</span>
-<a id="__codelineno-9-6" name="__codelineno-9-6" href="#__codelineno-9-6"></a><span class="n">esg</span><span class="o">.</span><span class="n">add_step</span><span class="p">(</span><span class="s2">&quot;step3&quot;</span><span class="p">,</span> <span class="s2">&quot;z = y * 2&quot;</span><span class="p">)</span>
-<a id="__codelineno-9-7" name="__codelineno-9-7" href="#__codelineno-9-7"></a><span class="n">esg</span><span class="o">.</span><span class="n">add_edge</span><span class="p">(</span><span class="s2">&quot;step1&quot;</span><span class="p">,</span> <span class="s2">&quot;step2&quot;</span><span class="p">)</span>
-<a id="__codelineno-9-8" name="__codelineno-9-8" href="#__codelineno-9-8"></a><span class="n">esg</span><span class="o">.</span><span class="n">add_edge</span><span class="p">(</span><span class="s2">&quot;step2&quot;</span><span class="p">,</span> <span class="s2">&quot;step3&quot;</span><span class="p">)</span>
-<a id="__codelineno-9-9" name="__codelineno-9-9" href="#__codelineno-9-9"></a>
-<a id="__codelineno-9-10" name="__codelineno-9-10" href="#__codelineno-9-10"></a><span class="n">ancestors</span> <span class="o">=</span> <span class="n">esg</span><span class="o">.</span><span class="n">get_ancestors</span><span class="p">(</span><span class="s2">&quot;step3&quot;</span><span class="p">)</span>
-<a id="__codelineno-9-11" name="__codelineno-9-11" href="#__codelineno-9-11"></a><span class="nb">print</span><span class="p">(</span><span class="n">ancestors</span><span class="p">)</span>  <span class="c1"># [&#39;step1&#39;, &#39;step2&#39;]</span>
-<a id="__codelineno-9-12" name="__codelineno-9-12" href="#__codelineno-9-12"></a>
-<a id="__codelineno-9-13" name="__codelineno-9-13" href="#__codelineno-9-13"></a><span class="n">ancestors_filtered</span> <span class="o">=</span> <span class="n">esg</span><span class="o">.</span><span class="n">get_ancestors</span><span class="p">(</span><span class="s2">&quot;step3&quot;</span><span class="p">,</span> <span class="n">variable_names</span><span class="o">=</span><span class="p">{</span><span class="s2">&quot;y&quot;</span><span class="p">})</span>
-<a id="__codelineno-9-14" name="__codelineno-9-14" href="#__codelineno-9-14"></a><span class="nb">print</span><span class="p">(</span><span class="n">ancestors_filtered</span><span class="p">)</span>  <span class="c1"># [&#39;step2&#39;]</span>
-</code></pre></div></p>
-<hr />
-<h4 id="get_subgraph_fromself-step_id-str-liststr"><code>get_subgraph_from(self, step_id: str) -&gt; list[str]</code><a class="headerlink" href="#get_subgraph_fromself-step_id-str-liststr" title="Permanent link">&para;</a></h4>
-<p>Retrieves all descendant steps that depend (directly or indirectly)</p>
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="n">DependencyAnalyzer</span><span class="o">.</span><span class="n">get_reads</span><span class="p">(</span><span class="s2">"result = x + y"</span><span class="p">)</span>   <span class="c1"># {'x', 'y'}</span>
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="n">DependencyAnalyzer</span><span class="o">.</span><span class="n">get_writes</span><span class="p">(</span><span class="s2">"result = x + y"</span><span class="p">)</span>  <span class="c1"># {'result'}</span>
+</code></pre></div>
+<h2 id="agent_harnessesg"><code>agent_harness.esg</code><a class="headerlink" href="#agent_harnessesg" title="Permanent link">&para;</a></h2>
+<h3 id="stepstatus"><code>StepStatus</code><a class="headerlink" href="#stepstatus" title="Permanent link">&para;</a></h3>
+<p><code>PENDING</code>, <code>RUNNING</code>, <code>SUCCESS</code>, <code>FAILED</code>, <code>STALE</code> (an <code>enum.Enum</code>; the values are the same strings).</p>
+<h3 id="executionstategraph"><code>ExecutionStateGraph()</code><a class="headerlink" href="#executionstategraph" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>Member</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>add_step(step_id, source) -&gt; str</code></td>
+<td>Adds a <code>PENDING</code> node and returns its id <code>"&lt;step_id&gt;:&lt;sha256&gt;"</code>. Replaces an older node for the same step id, with its edges.</td>
+</tr>
+<tr>
+<td><code>add_edge(src_step_id, dst_step_id)</code></td>
+<td>Adds an edge. <code>KeyError</code> if a step is unknown.</td>
+</tr>
+<tr>
+<td><code>record_output(step_id, outputs, stdout, stderr, status, wall_time)</code></td>
+<td>Stores a run on the node. <code>StepExecutor</code> calls this.</td>
+</tr>
+<tr>
+<td><code>get_node(step_id) -&gt; dict</code></td>
+<td>A copy of the node's fields.</td>
+</tr>
+<tr>
+<td><code>get_ancestors(step_id, variable_names=None) -&gt; list[str]</code></td>
+<td>Ancestor step ids, optionally only those with a recorded output in <code>variable_names</code>.</td>
+</tr>
+<tr>
+<td><code>get_subgraph_from(step_id) -&gt; list[str]</code></td>
+<td>The step and its descendants in topological order.</td>
+</tr>
+<tr>
+<td><code>mark_stale(step_id) -&gt; None</code></td>
+<td>Sets the step and its descendants to <code>STALE</code>.</td>
+</tr>
+<tr>
+<td><code>replay_from(step_id) -&gt; list[str]</code></td>
+<td>Steps in the subgraph that are <code>STALE</code>, <code>PENDING</code> or <code>FAILED</code>, in order.</td>
+</tr>
+<tr>
+<td><code>graph</code> (property)</td>
+<td>The underlying <code>networkx.DiGraph</code>.</td>
+</tr>
+</tbody>
+</table>
+<h2 id="agent_harnessexecutor"><code>agent_harness.executor</code><a class="headerlink" href="#agent_harnessexecutor" title="Permanent link">&para;</a></h2>
+<h3 id="stepresult-pydantic-model"><code>StepResult</code> (pydantic model)<a class="headerlink" href="#stepresult-pydantic-model" title="Permanent link">&para;</a></h3>
+<p><code>step_id</code>, <code>status</code> (<code>StepStatus</code>), <code>stdout</code>, <code>stderr</code>, <code>exception_type</code>, <code>exception_msg</code>, <code>failing_lineno</code>, <code>outputs_snapshot</code> (name to <code>repr</code> string).</p>
+<h3 id="stepexecutoresg"><code>StepExecutor(esg)</code><a class="headerlink" href="#stepexecutoresg" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>Member</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>execute(step_id, source) -&gt; StepResult</code></td>
+<td>Runs the source with <code>exec</code> in the shared namespace and records the result on the graph. <code>Exception</code> is caught; <code>SystemExit</code> and <code>KeyboardInterrupt</code> are not.</td>
+</tr>
+<tr>
+<td><code>namespace</code> (property)</td>
+<td>The shared namespace dictionary.</td>
+</tr>
+</tbody>
+</table>
+<h2 id="agent_harnessfeedback_interpreter"><code>agent_harness.feedback_interpreter</code><a class="headerlink" href="#agent_harnessfeedback_interpreter" title="Permanent link">&para;</a></h2>
+<h3 id="diagnosisreport-pydantic-model"><code>DiagnosisReport</code> (pydantic model)<a class="headerlink" href="#diagnosisreport-pydantic-model" title="Permanent link">&para;</a></h3>
+<p><code>failing_step_id</code>, <code>failing_line</code>, <code>implicated_variables</code>, <code>root_cause_candidates</code>, <code>recommended_patch_target</code>.</p>
+<h3 id="feedbackinterpreterdiagnosestep_result-esg-diagnosisreport"><code>FeedbackInterpreter.diagnose(step_result, esg) -&gt; DiagnosisReport</code><a class="headerlink" href="#feedbackinterpreterdiagnosestep_result-esg-diagnosisreport" title="Permanent link">&para;</a></h3>
+<p>Static method. See <a href="../architecture/">Architecture</a> for how the fields are filled.</p>
+<h2 id="agent_harnesspatch_generator"><code>agent_harness.patch_generator</code><a class="headerlink" href="#agent_harnesspatch_generator" title="Permanent link">&para;</a></h2>
+<h3 id="patchresult-pydantic-model"><code>PatchResult</code> (pydantic model)<a class="headerlink" href="#patchresult-pydantic-model" title="Permanent link">&para;</a></h3>
+<p><code>patched_source</code>, <code>changed_variables</code>, <code>explanation</code>.</p>
+<h3 id="patchgeneratorapi_keynone-base_urlnone-modelgpt-4o"><code>PatchGenerator(api_key=None, base_url=None, model="gpt-4o")</code><a class="headerlink" href="#patchgeneratorapi_keynone-base_urlnone-modelgpt-4o" title="Permanent link">&para;</a></h3>
+<p><code>generate_patch(original_source, error_description, output_schema_constraints=None, execution_context_summary=None) -&gt; PatchResult</code>. Uses the OpenAI client when a key is available (needs <code>pip install -e ".[llm]"</code>), otherwise the rule-based fallback.</p>
 
 
 

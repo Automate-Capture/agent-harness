@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Compositional execution-state management for long-horizon agentic code generation">
+        <meta name="description" content="Execution state graph for agent-written Python steps: dependency inference, failure diagnosis and a replay list">
       
       
         <meta name="author" content="Andrew Young">
@@ -80,7 +80,7 @@
     <div data-md-component="skip">
       
         
-        <a href="#welcome-to-agent-harness" class="md-skip">
+        <a href="#agent-harness" class="md-skip">
           Skip to content
         </a>
       
@@ -401,6 +401,24 @@
         
       
       
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Home
+  
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
       <a href="." class="md-nav__link md-nav__link--active">
         
   
@@ -417,6 +435,69 @@
   
 
       </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#what-it-does" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        What it does
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#install" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Install
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#what-is-not-here" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        What is not here
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#pages" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Pages
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
       
     </li>
   
@@ -665,6 +746,58 @@
     
   
   
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#what-it-does" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        What it does
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#install" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Install
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#what-is-not-here" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        What is not here
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#pages" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Pages
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
 </nav>
                   </div>
                 </div>
@@ -683,149 +816,48 @@
   
 
 
-<h1 id="welcome-to-agent-harness">Welcome to Agent Harness<a class="headerlink" href="#welcome-to-agent-harness" title="Permanent link">&para;</a></h1>
-<div align="center">
-<h1 id="agent-harness">🤖 Agent Harness<a class="headerlink" href="#agent-harness" title="Permanent link">&para;</a></h1>
-<p><strong>Compositional execution-state management for long-horizon agentic code generation</strong></p>
-<p>Build intelligent agents that learn, adapt, and recover from failures with full visibility into execution state and dependency tracking.</p>
-<p><a class="md-button md-button--primary" href="#getting-started">Get Started</a>
-<a class="md-button" href="https://github.com">View on GitHub</a></p>
+<h1 id="agent-harness">Agent Harness<a class="headerlink" href="#agent-harness" title="Permanent link">&para;</a></h1>
+<p>Agent Harness is a small Python library that keeps the code steps an AI agent has written as a graph of what reads what, so that after a failure only the steps that failed or depend on a failed one need to run again.</p>
+<div class="admonition note">
+<p class="admonition-title">Status</p>
+<p>An experimental implementation from the Research Radar pipeline, installed from source. About 480 lines of code and one test file with 35 test functions. It records no measurements: nothing here shows how much re-execution it saves in practice. The paper in the repository is a design write-up, not an evaluation.</p>
 </div>
-<hr />
-<h2 id="why-agent-harness">Why Agent Harness?<a class="headerlink" href="#why-agent-harness" title="Permanent link">&para;</a></h2>
-<p>Long-horizon agentic code generation requires more than just LLM calls. It demands:</p>
+<p><picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/figures/replay-dark.svg">
+  <img src="assets/figures/replay-light.svg" alt="Three code steps kept as a graph: load, then scale, then total. The scale step fails with a NameError because k is not defined. The harness diagnoses the failing line, produces a patched version of the step, and replays only scale and total, because load already succeeded." width="780">
+</picture></p>
+<h2 id="what-it-does">What it does<a class="headerlink" href="#what-it-does" title="Permanent link">&para;</a></h2>
+<p>A code-writing agent usually works in steps: load the data, transform it, summarise it. Each step uses names created by earlier ones. Agent Harness records each step in an <em>execution state graph</em>: a directed graph with one node per step and an edge where one step reads a name another step wrote.</p>
 <ul>
-<li><strong>State visibility</strong> across multi-step execution pipelines</li>
-<li><strong>Smart recovery</strong> from failures without re-executing unchanged dependencies</li>
-<li><strong>Compositional design</strong> that scales from simple scripts to complex workflows</li>
-<li><strong>Feedback loops</strong> that enable agents to learn and improve their outputs</li>
+<li><strong>Dependency analysis.</strong> <code>DependencyAnalyzer</code> parses each step with <code>ast</code> and links it to the last earlier step that wrote a name it reads.</li>
+<li><strong>Execution.</strong> <code>StepExecutor</code> runs a step with <code>exec</code> in one shared namespace and captures stdout, stderr, the exception and the failing line.</li>
+<li><strong>Diagnosis.</strong> <code>FeedbackInterpreter</code> reads a failure back to the failing line, the names on it and the earlier steps that wrote those names.</li>
+<li><strong>Patching.</strong> <code>PatchGenerator</code> returns a patched version of a step: from an OpenAI chat model when <code>OPENAI_API_KEY</code> is set, otherwise from a small rule-based fallback.</li>
+<li><strong>Replay list.</strong> <code>ExecutionStateGraph.replay_from(step_id)</code> lists, in dependency order, the step and the steps after it that are stale, pending or failed.</li>
 </ul>
-<p>Agent Harness provides the infrastructure to make all of this seamless.</p>
-<hr />
-<h2 id="key-capabilities">Key Capabilities<a class="headerlink" href="#key-capabilities" title="Permanent link">&para;</a></h2>
-<div class="tabbed-set tabbed-alternate" data-tabs="1:4"><input checked="checked" id="__tabbed_1_1" name="__tabbed_1" type="radio" /><input id="__tabbed_1_2" name="__tabbed_1" type="radio" /><input id="__tabbed_1_3" name="__tabbed_1" type="radio" /><input id="__tabbed_1_4" name="__tabbed_1" type="radio" /><div class="tabbed-labels"><label for="__tabbed_1_1">📊 Dependency Tracking</label><label for="__tabbed_1_2">🔄 Feedback-Driven Patches</label><label for="__tabbed_1_3">⚡ Selective Re-execution</label><label for="__tabbed_1_4">🧩 Compositional Architecture</label></div>
-<div class="tabbed-content">
-<div class="tabbed-block">
-<p>Automatically track dependencies between code artifacts, execution states, and intermediate results. Know exactly what needs to re-run when something changes, and what can be safely cached.</p>
-</div>
-<div class="tabbed-block">
-<p>Generate targeted patches from execution feedback without rewriting entire functions. Agent Harness intelligently identifies the minimal code changes needed to fix failures and improve outputs.</p>
-</div>
-<div class="tabbed-block">
-<p>Only re-execute the code that matters. With full dependency graphs, skip unchanged branches and focus computational resources on what actually needs to run.</p>
-</div>
-<div class="tabbed-block">
-<p>Build complex agents from simple, reusable components. Each piece of your system can be independently tested, versioned, and evolved.</p>
-</div>
-</div>
-</div>
-<hr />
-<h2 id="quick-start">Quick Start<a class="headerlink" href="#quick-start" title="Permanent link">&para;</a></h2>
-<h3 id="installation">Installation<a class="headerlink" href="#installation" title="Permanent link">&para;</a></h3>
-<div class="tabbed-set tabbed-alternate" data-tabs="2:2"><input checked="checked" id="__tabbed_2_1" name="__tabbed_2" type="radio" /><input id="__tabbed_2_2" name="__tabbed_2" type="radio" /><div class="tabbed-labels"><label for="__tabbed_2_1">pip</label><label for="__tabbed_2_2">uv</label></div>
-<div class="tabbed-content">
-<div class="tabbed-block">
-<div class="language-bash highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>pip<span class="w"> </span>install<span class="w"> </span>agent-harness
+<h2 id="install">Install<a class="headerlink" href="#install" title="Permanent link">&para;</a></h2>
+<div class="language-bash highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>git<span class="w"> </span>clone<span class="w"> </span>https://github.com/Automate-Capture/agent-harness.git
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="nb">cd</span><span class="w"> </span>agent-harness
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>pip<span class="w"> </span>install<span class="w"> </span>-e<span class="w"> </span><span class="s2">".[dev]"</span>
 </code></pre></div>
-</div>
-<div class="tabbed-block">
-<div class="language-bash highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>uv<span class="w"> </span>pip<span class="w"> </span>install<span class="w"> </span>agent-harness
-</code></pre></div>
-</div>
-</div>
-</div>
-<h3 id="basic-usage">Basic Usage<a class="headerlink" href="#basic-usage" title="Permanent link">&para;</a></h3>
-<div class="language-python highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">agent_harness.state</span><span class="w"> </span><span class="kn">import</span> <span class="n">ExecutionState</span>
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="kn">from</span><span class="w"> </span><span class="nn">agent_harness.manager</span><span class="w"> </span><span class="kn">import</span> <span class="n">StateManager</span>
-<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="kn">from</span><span class="w"> </span><span class="nn">agent_harness.executor</span><span class="w"> </span><span class="kn">import</span> <span class="n">CodeExecutor</span>
-<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a>
-<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a><span class="c1"># Initialize your execution harness</span>
-<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a><span class="n">state</span> <span class="o">=</span> <span class="n">ExecutionState</span><span class="p">()</span>
-<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a><span class="n">manager</span> <span class="o">=</span> <span class="n">StateManager</span><span class="p">(</span><span class="n">state</span><span class="p">)</span>
-<a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a><span class="n">executor</span> <span class="o">=</span> <span class="n">CodeExecutor</span><span class="p">()</span>
-<a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a>
-<a id="__codelineno-2-10" name="__codelineno-2-10" href="#__codelineno-2-10"></a><span class="c1"># Execute code with full state tracking</span>
-<a id="__codelineno-2-11" name="__codelineno-2-11" href="#__codelineno-2-11"></a><span class="n">result</span> <span class="o">=</span> <span class="n">executor</span><span class="o">.</span><span class="n">run</span><span class="p">(</span>
-<a id="__codelineno-2-12" name="__codelineno-2-12" href="#__codelineno-2-12"></a>    <span class="n">code</span><span class="o">=</span><span class="s2">&quot;x = 42</span><span class="se">\n</span><span class="s2">y = x * 2&quot;</span><span class="p">,</span>
-<a id="__codelineno-2-13" name="__codelineno-2-13" href="#__codelineno-2-13"></a>    <span class="n">state</span><span class="o">=</span><span class="n">state</span>
-<a id="__codelineno-2-14" name="__codelineno-2-14" href="#__codelineno-2-14"></a><span class="p">)</span>
-<a id="__codelineno-2-15" name="__codelineno-2-15" href="#__codelineno-2-15"></a>
-<a id="__codelineno-2-16" name="__codelineno-2-16" href="#__codelineno-2-16"></a><span class="c1"># Inspect dependencies and execution history</span>
-<a id="__codelineno-2-17" name="__codelineno-2-17" href="#__codelineno-2-17"></a><span class="nb">print</span><span class="p">(</span><span class="n">manager</span><span class="o">.</span><span class="n">get_dependency_graph</span><span class="p">())</span>
-<a id="__codelineno-2-18" name="__codelineno-2-18" href="#__codelineno-2-18"></a><span class="nb">print</span><span class="p">(</span><span class="n">manager</span><span class="o">.</span><span class="n">get_execution_history</span><span class="p">())</span>
-</code></pre></div>
-<hr />
-<h2 id="whats-included">What's Included<a class="headerlink" href="#whats-included" title="Permanent link">&para;</a></h2>
-<table>
-<thead>
-<tr>
-<th>Component</th>
-<th>Purpose</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><strong>ExecutionState</strong></td>
-<td>Core data structure for tracking execution artifacts and dependencies</td>
-</tr>
-<tr>
-<td><strong>StateManager</strong></td>
-<td>High-level API for state manipulation and querying</td>
-</tr>
-<tr>
-<td><strong>CodeExecutor</strong></td>
-<td>Safe code execution with instrumentation and feedback capture</td>
-</tr>
-<tr>
-<td><strong>DependencyTracker</strong></td>
-<td>Automatic detection of code and data dependencies</td>
-</tr>
-<tr>
-<td><strong>PatchGenerator</strong></td>
-<td>Intelligent patch creation from execution feedback</td>
-</tr>
-<tr>
-<td><strong>RecoveryEngine</strong></td>
-<td>Smart re-execution and state recovery strategies</td>
-</tr>
-</tbody>
-</table>
-<hr />
-<h2 id="getting-started">Getting Started<a class="headerlink" href="#getting-started" title="Permanent link">&para;</a></h2>
-<p>Ready to build your first agent harness?</p>
-<p><a class="md-button md-button--primary" href="./getting-started.md">📚 Read the Getting Started Guide →</a></p>
-<p>Or explore the documentation:</p>
+<p>The package is not on PyPI. See <a href="getting-started/installation/">Installation</a> and the <a href="getting-started/quick-start/">Quick Start</a>.</p>
+<h2 id="what-is-not-here">What is not here<a class="headerlink" href="#what-is-not-here" title="Permanent link">&para;</a></h2>
 <ul>
-<li><a href="./concepts/index.md"><strong>Core Concepts</strong></a> — Understand execution states, dependencies, and recovery</li>
-<li><a href="./api/index.md"><strong>API Reference</strong></a> — Complete reference for all public APIs</li>
-<li><a href="./examples/index.md"><strong>Examples</strong></a> — Real-world usage patterns and recipes</li>
-<li><a href="architecture/"><strong>Architecture</strong></a> — Deep dive into design decisions</li>
+<li>Steps run with <code>exec</code> in the current process. They are not sandboxed.</li>
+<li>The rule-based patch recognises only an undefined name, which it sets to <code>None</code>. The LLM path has not been run for this documentation.</li>
+<li>Dependencies are inferred from names only. Dynamic code, such as <code>eval</code> or attribute access through strings, is not followed.</li>
+<li>There is no multi-agent coordination, no caching across processes, and no measurement of savings.</li>
 </ul>
-<hr />
-<h2 id="design-philosophy">Design Philosophy<a class="headerlink" href="#design-philosophy" title="Permanent link">&para;</a></h2>
-<p>Agent Harness is built on three core principles:</p>
-<ol>
-<li><strong>Compositional</strong> — Systems are built from simple, composable pieces with clear interfaces</li>
-<li><strong>Observable</strong> — Full visibility into execution state, dependencies, and decision-making</li>
-<li><strong>Recoverable</strong> — Failures are learning opportunities; systems gracefully recover with minimal re-work</li>
-</ol>
-<hr />
-<h2 id="project-status">Project Status<a class="headerlink" href="#project-status" title="Permanent link">&para;</a></h2>
-<p>Agent Harness is in active development. We're working toward:</p>
+<h2 id="pages">Pages<a class="headerlink" href="#pages" title="Permanent link">&para;</a></h2>
 <ul>
-<li>✅ Core execution-state management</li>
-<li>✅ Dependency tracking and visualization</li>
-<li>🔄 Feedback-driven patch generation</li>
-<li>🔄 Multi-agent coordination</li>
-<li>🔧 Enhanced recovery strategies</li>
-<li>📅 Production hardening and optimization</li>
+<li><a href="getting-started/installation/">Installation</a></li>
+<li><a href="getting-started/quick-start/">Quick Start</a></li>
+<li><a href="architecture/">Architecture</a></li>
+<li><a href="reference/">API Reference</a></li>
+<li><a href="research/">Research</a></li>
+<li><a href="contributing/">Contributing</a></li>
 </ul>
-<hr />
-<h2 id="contributing">Contributing<a class="headerlink" href="#contributing" title="Permanent link">&para;</a></h2>
-<p>We welcome contributions! Whether it's bug reports, feature suggestions, or code submissions, please check out our <a href="contributing/">Contributing Guide</a>.</p>
-<hr />
-<h2 id="license">License<a class="headerlink" href="#license" title="Permanent link">&para;</a></h2>
-<p>Agent Harness is released under the MIT License. See <a href="./license.md">LICENSE</a> for details.</p>
+<p>MIT licence. See the <a href="https://github.com/Automate-Capture/agent-harness/blob/master/LICENSE">LICENSE</a> file.</p>
 
 
 

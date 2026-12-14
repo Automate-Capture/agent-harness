@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Compositional execution-state management for long-horizon agentic code generation">
+        <meta name="description" content="Execution state graph for agent-written Python steps: dependency inference, failure diagnosis and a replay list">
       
       
         <meta name="author" content="Andrew Young">
@@ -650,171 +650,43 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
-  <a href="#1-research-problem" class="md-nav__link">
+  <a href="#the-problem" class="md-nav__link">
     <span class="md-ellipsis">
       
-        1. Research Problem
+        The problem
       
     </span>
   </a>
-  
-    <nav class="md-nav" aria-label="1. Research Problem">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#long-horizon-agent-execution-and-state-management" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Long-Horizon Agent Execution and State Management
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#the-gap-in-current-practice" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        The Gap in Current Practice
-      
-    </span>
-  </a>
-  
-</li>
-        
-      </ul>
-    </nav>
   
 </li>
       
         <li class="md-nav__item">
-  <a href="#2-related-work-and-existing-approaches" class="md-nav__link">
+  <a href="#the-idea-implemented-here" class="md-nav__link">
     <span class="md-ellipsis">
       
-        2. Related Work and Existing Approaches
+        The idea implemented here
       
     </span>
   </a>
-  
-    <nav class="md-nav" aria-label="2. Related Work and Existing Approaches">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#execution-frameworks-and-computational-graphs" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Execution Frameworks and Computational Graphs
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#agent-frameworks" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Agent Frameworks
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#code-analysis-and-dependency-tracking" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Code Analysis and Dependency Tracking
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#agentic-code-generation" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Agentic Code Generation
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#gap-in-existing-work" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Gap in Existing Work
-      
-    </span>
-  </a>
-  
-</li>
-        
-      </ul>
-    </nav>
   
 </li>
       
         <li class="md-nav__item">
-  <a href="#3-how-this-implementation-advances-the-field" class="md-nav__link">
+  <a href="#related-approaches" class="md-nav__link">
     <span class="md-ellipsis">
       
-        3. How This Implementation Advances the Field
+        Related approaches
       
     </span>
   </a>
-  
-    <nav class="md-nav" aria-label="3. How This Implementation Advances the Field">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#core-contributions" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Core Contributions
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#distinction-from-existing-work" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Distinction from Existing Work
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#research-value" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Research Value
-      
-    </span>
-  </a>
-  
-</li>
-        
-      </ul>
-    </nav>
   
 </li>
       
         <li class="md-nav__item">
-  <a href="#4-references" class="md-nav__link">
+  <a href="#what-is-not-established" class="md-nav__link">
     <span class="md-ellipsis">
       
-        4. References
+        What is not established
       
     </span>
   </a>
@@ -883,171 +755,43 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
-  <a href="#1-research-problem" class="md-nav__link">
+  <a href="#the-problem" class="md-nav__link">
     <span class="md-ellipsis">
       
-        1. Research Problem
+        The problem
       
     </span>
   </a>
-  
-    <nav class="md-nav" aria-label="1. Research Problem">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#long-horizon-agent-execution-and-state-management" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Long-Horizon Agent Execution and State Management
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#the-gap-in-current-practice" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        The Gap in Current Practice
-      
-    </span>
-  </a>
-  
-</li>
-        
-      </ul>
-    </nav>
   
 </li>
       
         <li class="md-nav__item">
-  <a href="#2-related-work-and-existing-approaches" class="md-nav__link">
+  <a href="#the-idea-implemented-here" class="md-nav__link">
     <span class="md-ellipsis">
       
-        2. Related Work and Existing Approaches
+        The idea implemented here
       
     </span>
   </a>
-  
-    <nav class="md-nav" aria-label="2. Related Work and Existing Approaches">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#execution-frameworks-and-computational-graphs" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Execution Frameworks and Computational Graphs
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#agent-frameworks" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Agent Frameworks
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#code-analysis-and-dependency-tracking" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Code Analysis and Dependency Tracking
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#agentic-code-generation" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Agentic Code Generation
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#gap-in-existing-work" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Gap in Existing Work
-      
-    </span>
-  </a>
-  
-</li>
-        
-      </ul>
-    </nav>
   
 </li>
       
         <li class="md-nav__item">
-  <a href="#3-how-this-implementation-advances-the-field" class="md-nav__link">
+  <a href="#related-approaches" class="md-nav__link">
     <span class="md-ellipsis">
       
-        3. How This Implementation Advances the Field
+        Related approaches
       
     </span>
   </a>
-  
-    <nav class="md-nav" aria-label="3. How This Implementation Advances the Field">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#core-contributions" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Core Contributions
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#distinction-from-existing-work" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Distinction from Existing Work
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#research-value" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Research Value
-      
-    </span>
-  </a>
-  
-</li>
-        
-      </ul>
-    </nav>
   
 </li>
       
         <li class="md-nav__item">
-  <a href="#4-references" class="md-nav__link">
+  <a href="#what-is-not-established" class="md-nav__link">
     <span class="md-ellipsis">
       
-        4. References
+        What is not established
       
     </span>
   </a>
@@ -1075,107 +819,33 @@
 
 
 <h1 id="research-background-code-as-agent-harness">Research Background: Code as Agent Harness<a class="headerlink" href="#research-background-code-as-agent-harness" title="Permanent link">&para;</a></h1>
-<h2 id="1-research-problem">1. Research Problem<a class="headerlink" href="#1-research-problem" title="Permanent link">&para;</a></h2>
-<h3 id="long-horizon-agent-execution-and-state-management">Long-Horizon Agent Execution and State Management<a class="headerlink" href="#long-horizon-agent-execution-and-state-management" title="Permanent link">&para;</a></h3>
-<p>Large language model (LLM)-based code generation agents must execute across multiple reasoning steps, often spanning dozens to hundreds of interactions. A fundamental challenge emerges at the intersection of three requirements:</p>
-<p><strong>Statefulness without brittleness</strong>: Agent loops must maintain execution context (variable bindings, module state, prior outputs) across steps, yet most implementations either (a) restart the entire execution environment after each agent action, losing context, or (b) accumulate state without principled recovery mechanisms, leading to cascading failures.</p>
-<p><strong>Dependency tracking under uncertainty</strong>: When an LLM-generated code patch introduces errors, determining which downstream executions are invalidated requires precise dependency analysis. Current approaches either conservatively re-execute everything (expensive) or manually specify dependencies (error-prone).</p>
-<p><strong>Selective re-execution and feedback incorporation</strong>: Agents receive corrective feedback from environment failures, test suites, or human review. Intelligently re-executing only the affected computation graph—rather than regenerating entire solution trajectories—reduces token consumption and maintains coherent multi-step reasoning.</p>
-<p><strong>Compositional execution semantics</strong>: Long-horizon tasks decompose into subtasks with intermediate artifacts (generated functions, test suites, documentation). Managing these artifacts and their mutual dependencies requires explicit representation of execution order and data flow.</p>
-<h3 id="the-gap-in-current-practice">The Gap in Current Practice<a class="headerlink" href="#the-gap-in-current-practice" title="Permanent link">&para;</a></h3>
-<p>Most LLM-based code agents (e.g., Copilot, GitHub Actions workflows, or research systems like Reflexion [Shinn et al., 2023]) implement flat execution loops: generate code → execute → parse output → feed back to LLM. This approach lacks:</p>
-<ul>
-<li><strong>Explicit dependency graphs</strong>: No systematic way to express "this test depends on function X, which depends on module Y"</li>
-<li><strong>Stateful intermediate caches</strong>: Re-running all prior steps is wasteful; re-using cached outputs without validation is unsafe</li>
-<li><strong>Patch semantics</strong>: Corrections are applied as whole-code regenerations rather than targeted edits with clear provenance</li>
-<li><strong>Observable state transitions</strong>: Debugging multi-step agent behaviors requires explicit traces of which code versions ran when, with what dependencies</li>
-</ul>
-<h2 id="2-related-work-and-existing-approaches">2. Related Work and Existing Approaches<a class="headerlink" href="#2-related-work-and-existing-approaches" title="Permanent link">&para;</a></h2>
-<h3 id="execution-frameworks-and-computational-graphs">Execution Frameworks and Computational Graphs<a class="headerlink" href="#execution-frameworks-and-computational-graphs" title="Permanent link">&para;</a></h3>
-<p><strong>Apache Airflow</strong> and <strong>Prefect</strong> [Prefect, 2023] solve workflow scheduling and dependency management for data pipelines. However, they assume deterministic, repeatedly-runnable tasks; LLM-generated code is neither. Their DAG models also don't capture fine-grained code-level dependencies (e.g., which lines in a function depend on which imports).</p>
-<p><strong>Computational notebook systems</strong> (Jupyter, Observable) maintain implicit execution order but offer no dependency tracking. Users manually manage cell re-execution; circular dependencies and stale outputs are common failure modes.</p>
-<h3 id="agent-frameworks">Agent Frameworks<a class="headerlink" href="#agent-frameworks" title="Permanent link">&para;</a></h3>
-<p><strong>LangChain</strong> [Chase, 2023] and <strong>AutoGen</strong> [Wu et al., 2023] provide agent orchestration but focus on agent conversation and tool calling. They do not model execution state or code dependencies. Code execution is treated as a side effect ("tool call") rather than a first-class tracked artifact.</p>
-<p><strong>Reflexion</strong> [Shinn et al., 2023] introduces feedback loops (agent reviews output, regenerates) but applies corrections as full rewrites. No explicit dependency invalidation or selective re-execution.</p>
-<p><strong>Tree-of-Thought</strong> [Yao et al., 2023] and <strong>Chain-of-Thought</strong> prompting explore multi-step reasoning but execute each step independently; intermediate artifacts are not persistently tracked or invalidated.</p>
-<h3 id="code-analysis-and-dependency-tracking">Code Analysis and Dependency Tracking<a class="headerlink" href="#code-analysis-and-dependency-tracking" title="Permanent link">&para;</a></h3>
-<p><strong>Static analysis tools</strong> (Pylint, mypy) extract imports and function call graphs but do not track runtime variable bindings or order-dependent side effects. <strong>Program dependency graphs</strong> (PDGs) from compiler research [Ferrante et al., 1987] model data and control flow but are designed for optimization, not re-execution guidance.</p>
-<p><strong>Notebook repair systems</strong> [Barke et al., 2022; Head et al., 2019] detect and fix cell ordering errors. They reconstruct explicit dependency graphs from notebook cells but do not integrate with LLM-generated code or patch feedback loops.</p>
-<h3 id="agentic-code-generation">Agentic Code Generation<a class="headerlink" href="#agentic-code-generation" title="Permanent link">&para;</a></h3>
-<p><strong>AlphaCode</strong> [Li et al., 2022] generates competitive programming solutions through iterative refinement but re-executes all tests after each candidate. <strong>GPT-4 Code Interpreter</strong> (via OpenAI, 2023) provides sandboxed execution but no explicit state management; users restart the environment to clear bad state.</p>
-<p><strong>Hypothesis-driven agent systems</strong> [Zellers et al., 2022] propose explicit reasoning over hypotheses but do not operationalize dependency-aware re-execution.</p>
-<h3 id="gap-in-existing-work">Gap in Existing Work<a class="headerlink" href="#gap-in-existing-work" title="Permanent link">&para;</a></h3>
-<p>No existing system combines:
-1. <strong>Explicit execution-state graphs</strong> tracking code versions, execution results, and temporal order
-2. <strong>Fine-grained code-level dependency analysis</strong> (which functions, imports, variables depend on what)
-3. <strong>Feedback-driven patch generation</strong> that marks specific code locations as invalid and re-executes only dependent code
-4. <strong>Compositional semantics</strong> for multi-artifact agent tasks (code + tests + docs)</p>
-<h2 id="3-how-this-implementation-advances-the-field">3. How This Implementation Advances the Field<a class="headerlink" href="#3-how-this-implementation-advances-the-field" title="Permanent link">&para;</a></h2>
-<h3 id="core-contributions">Core Contributions<a class="headerlink" href="#core-contributions" title="Permanent link">&para;</a></h3>
-<p><strong>ExecutionState Model</strong>: Formalizes long-horizon agent execution as a versioned, queryable artifact store with explicit timestamps, dependencies, and result caches. Agents can ask "what code was running at step 5?" and "if I regenerate function X, what else must I re-run?"</p>
-<p><strong>Dependency Graph Construction</strong>: Combines AST parsing (via <code>asttokens</code>) and symbol table analysis to extract:
-- <strong>Import dependencies</strong>: Which code blocks require which modules
-- <strong>Symbol dependencies</strong>: Which functions/classes reference which other definitions
-- <strong>Execution order dependencies</strong>: Which code must run before which (inferred from variable flow and side effects)</p>
-<p>Unlike static-only analysis, this tracks <em>which executed code caused which side effects</em>, enabling sound invalidation.</p>
-<p><strong>Patch-Based Code Evolution</strong>: Rather than regenerate entire files, the system models code changes as patches with clear provenance. A patch is attributed to a specific agent action and LLM call, enabling rollback and credit assignment.</p>
-<p><strong>Selective Re-Execution</strong>: Given a patch to one function, the dependency graph determines the minimal set of other executions (tests, dependent functions, downstream analyses) that must re-run. Feedback loops become cheap, accelerating agent iteration.</p>
-<p><strong>Compositional Artifact Management</strong>: Agents can declare artifacts (generated functions, test suites, integration examples) with mutual dependencies. The execution state tracks all artifacts, enabling agents to reason over portfolios of code.</p>
-<h3 id="distinction-from-existing-work">Distinction from Existing Work<a class="headerlink" href="#distinction-from-existing-work" title="Permanent link">&para;</a></h3>
-<table>
-<thead>
-<tr>
-<th>Aspect</th>
-<th>Existing Systems</th>
-<th>Agent Harness</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Execution tracking</td>
-<td>Implicit (logs only)</td>
-<td>Explicit versioned state graph</td>
-</tr>
-<tr>
-<td>Dependency model</td>
-<td>None, or external (workflow DAGs)</td>
-<td>Integrated code-level + order</td>
-</tr>
-<tr>
-<td>Patch semantics</td>
-<td>Full regeneration</td>
-<td>Targeted patches with invalidation</td>
-</tr>
-<tr>
-<td>State queries</td>
-<td>Limited (runtime introspection)</td>
-<td>Rich (dependency-driven, temporal)</td>
-</tr>
-<tr>
-<td>Artifact composition</td>
-<td>Unmanaged</td>
-<td>First-class, with dependency tracking</td>
-</tr>
-</tbody>
-</table>
-<h3 id="research-value">Research Value<a class="headerlink" href="#research-value" title="Permanent link">&para;</a></h3>
-<p>This work operationalizes three theoretical insights:</p>
+<p>The repository includes a short paper, <code>paper/main.tex</code>, titled "Code as Agent Harness: A Compositional Execution-State Management System for Long-Horizon Agentic Code Generation". It is a design write-up. It reports no measurements, and the code has no benchmark.</p>
+<h2 id="the-problem">The problem<a class="headerlink" href="#the-problem" title="Permanent link">&para;</a></h2>
+<p>A code-writing agent often works in steps, and later steps use names that earlier steps created. When one step fails and is patched, a plain loop runs every step again, including the ones that already succeeded. If the agent knew which names each step reads and writes, it could run again only the patched step and the steps that depend on it.</p>
+<h2 id="the-idea-implemented-here">The idea implemented here<a class="headerlink" href="#the-idea-implemented-here" title="Permanent link">&para;</a></h2>
 <ol>
-<li>
-<p><strong>Execution as a first-class value</strong>: Treating execution steps, code versions, and their results as persistent, queryable objects (rather than side effects) enables safer, more efficient agent loops.</p>
-</li>
-<li>
-<p><strong>Dependency inversion for feedback loops</strong>: Instead of agents blindly regenerating code, explicit dependencies let agents <em>understand what they broke</em> and target fixes, mirroring human debugging workflows.</p>
-</li>
-<li>
-<p><strong>Compositional long-horizon reasoning</strong>: By tracking artifacts and their interdependencies, agents can reason incrementally (improve one component without restarting) rather than from scratch.</p>
-</li>
+<li>Parse each step with <code>ast</code> and record the names it reads and writes.</li>
+<li>Link each step to the last earlier step that wrote a name it reads. The links form a directed graph, the execution state graph.</li>
+<li>Run steps in one shared namespace and store status, outputs, stdout and stderr on each node.</li>
+<li>On a failure, read the exception back to the failing line and the earlier steps that wrote the names on it.</li>
+<li>After a patch, list the steps that are stale, pending or failed, in dependency order.</li>
 </ol>
-<h2 id="4-references">4. References<a class="headerlink" href="#4-references" title="Permanent link">&para;</a></h2>
-<p>Barke, S., Ismail, J. S., Head, A., &amp; Gulwani, S. (2022). Grounded relational inference: Domain knowledge driven explainable autonomous robotics. <em>Proceedings of the ACM on Programming Languages</em>, 6(OOPSLA), 1–28.</p>
-<p>Chase, H. (2023). LangChain: Building applications with LLMs through composability. https://github.com/hwchase17/langchain</p>
-<p>Ferrante, J., Ottenstein, K. J., &amp; Warren, J. D. (1987). The program dependence graph and its use in optimization. <em>ACM Transactions on Programming Languages and Systems</em>, 9(3), 319–349.</p>
-<p>Head, A., Kumar, R., Goyal, A., Shimorina, A., Ott, D., &amp; Gulwani, S</p>
+<p>Each of these is in <code>src/agent_harness/</code>; see <a href="../architecture/">Architecture</a>.</p>
+<h2 id="related-approaches">Related approaches<a class="headerlink" href="#related-approaches" title="Permanent link">&para;</a></h2>
+<ul>
+<li>Workflow schedulers such as Apache Airflow and Prefect run dependency graphs of tasks. Their nodes are tasks declared by a person, not code written by a model.</li>
+<li>Build systems such as Bazel and Nix skip work whose inputs have not changed, using content hashes (Dolstra, "Nix: A Safe and Policy-Free System for Software Deployment", LISA 2004). The node ids here also contain a hash of the step's source, but the library does not skip a step by comparing hashes; it uses the status field.</li>
+<li>Notebook environments keep a shared namespace across cells and have the same stale-state problem.</li>
+<li>Agent loops that feed errors back to the model include Reflexion (Shinn et al., 2023), ReAct (Yao et al., 2023) and Self-Refine (Madaan et al., 2023). They do not by themselves track which steps depend on which.</li>
+<li>Program dependence graphs (Ferrante, Ottenstein and Warren, "The program dependence graph and its use in optimization", ACM TOPLAS 9(3), 1987) are the compiler-side form of the same idea.</li>
+</ul>
+<p>No comparison with any of these was run for this repository.</p>
+<h2 id="what-is-not-established">What is not established<a class="headerlink" href="#what-is-not-established" title="Permanent link">&para;</a></h2>
+<ul>
+<li>How much re-execution the replay list saves on real agent runs. Nothing was measured.</li>
+<li>Whether name-level dependencies are accurate enough on real agent code. They do not follow <code>eval</code>, dynamic attribute access, mutation through aliases, or state outside the Python namespace such as files and databases.</li>
+<li>Whether the patches an LLM returns are better than a full regeneration. The LLM path was not evaluated.</li>
+</ul>
 
 
 
