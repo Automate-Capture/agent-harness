@@ -1,151 +1,49 @@
-# Welcome to Agent Harness
+# Agent Harness
 
-<div markdown="1" align="center">
+Agent Harness is a small Python library that keeps the code steps an AI agent has written as a graph of what reads what, so that after a failure only the steps that failed or depend on a failed one need to run again.
 
-# 🤖 Agent Harness
+!!! note "Status"
+    An experimental implementation from the Research Radar pipeline, installed from source. About 480 lines of code and one test file with 35 test functions. It records no measurements: nothing here shows how much re-execution it saves in practice. The paper in the repository is a design write-up, not an evaluation.
 
-**Compositional execution-state management for long-horizon agentic code generation**
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/figures/replay-dark.svg">
+  <img src="assets/figures/replay-light.svg" alt="Three code steps kept as a graph: load, then scale, then total. The scale step fails with a NameError because k is not defined. The harness diagnoses the failing line, produces a patched version of the step, and replays only scale and total, because load already succeeded." width="780">
+</picture>
 
-Build intelligent agents that learn, adapt, and recover from failures with full visibility into execution state and dependency tracking.
+## What it does
 
-[Get Started](#getting-started){ .md-button .md-button--primary }
-[View on GitHub](https://github.com){ .md-button }
+A code-writing agent usually works in steps: load the data, transform it, summarise it. Each step uses names created by earlier ones. Agent Harness records each step in an *execution state graph*: a directed graph with one node per step and an edge where one step reads a name another step wrote.
 
-</div>
+- **Dependency analysis.** `DependencyAnalyzer` parses each step with `ast` and links it to the last earlier step that wrote a name it reads.
+- **Execution.** `StepExecutor` runs a step with `exec` in one shared namespace and captures stdout, stderr, the exception and the failing line.
+- **Diagnosis.** `FeedbackInterpreter` reads a failure back to the failing line, the names on it and the earlier steps that wrote those names.
+- **Patching.** `PatchGenerator` returns a patched version of a step: from an OpenAI chat model when `OPENAI_API_KEY` is set, otherwise from a small rule-based fallback.
+- **Replay list.** `ExecutionStateGraph.replay_from(step_id)` lists, in dependency order, the step and the steps after it that are stale, pending or failed.
 
----
+## Install
 
-## Why Agent Harness?
-
-Long-horizon agentic code generation requires more than just LLM calls. It demands:
-
-- **State visibility** across multi-step execution pipelines
-- **Smart recovery** from failures without re-executing unchanged dependencies
-- **Compositional design** that scales from simple scripts to complex workflows
-- **Feedback loops** that enable agents to learn and improve their outputs
-
-Agent Harness provides the infrastructure to make all of this seamless.
-
----
-
-## Key Capabilities
-
-=== "📊 Dependency Tracking"
-
-    Automatically track dependencies between code artifacts, execution states, and intermediate results. Know exactly what needs to re-run when something changes, and what can be safely cached.
-
-=== "🔄 Feedback-Driven Patches"
-
-    Generate targeted patches from execution feedback without rewriting entire functions. Agent Harness intelligently identifies the minimal code changes needed to fix failures and improve outputs.
-
-=== "⚡ Selective Re-execution"
-
-    Only re-execute the code that matters. With full dependency graphs, skip unchanged branches and focus computational resources on what actually needs to run.
-
-=== "🧩 Compositional Architecture"
-
-    Build complex agents from simple, reusable components. Each piece of your system can be independently tested, versioned, and evolved.
-
----
-
-## Quick Start
-
-### Installation
-
-=== "pip"
-
-    ```bash
-    pip install agent-harness
-    ```
-
-=== "uv"
-
-    ```bash
-    uv pip install agent-harness
-    ```
-
-### Basic Usage
-
-```python
-from agent_harness.state import ExecutionState
-from agent_harness.manager import StateManager
-from agent_harness.executor import CodeExecutor
-
-# Initialize your execution harness
-state = ExecutionState()
-manager = StateManager(state)
-executor = CodeExecutor()
-
-# Execute code with full state tracking
-result = executor.run(
-    code="x = 42\ny = x * 2",
-    state=state
-)
-
-# Inspect dependencies and execution history
-print(manager.get_dependency_graph())
-print(manager.get_execution_history())
+```bash
+git clone https://github.com/Automate-Capture/agent-harness.git
+cd agent-harness
+pip install -e ".[dev]"
 ```
 
----
+The package is not on PyPI. See [Installation](getting-started/installation.md) and the [Quick Start](getting-started/quick-start.md).
 
-## What's Included
+## What is not here
 
-| Component | Purpose |
-|-----------|---------|
-| **ExecutionState** | Core data structure for tracking execution artifacts and dependencies |
-| **StateManager** | High-level API for state manipulation and querying |
-| **CodeExecutor** | Safe code execution with instrumentation and feedback capture |
-| **DependencyTracker** | Automatic detection of code and data dependencies |
-| **PatchGenerator** | Intelligent patch creation from execution feedback |
-| **RecoveryEngine** | Smart re-execution and state recovery strategies |
+- Steps run with `exec` in the current process. They are not sandboxed.
+- The rule-based patch recognises only an undefined name, which it sets to `None`. The LLM path has not been run for this documentation.
+- Dependencies are inferred from names only. Dynamic code, such as `eval` or attribute access through strings, is not followed.
+- There is no multi-agent coordination, no caching across processes, and no measurement of savings.
 
----
+## Pages
 
-## Getting Started
+- [Installation](getting-started/installation.md)
+- [Quick Start](getting-started/quick-start.md)
+- [Architecture](architecture.md)
+- [API Reference](reference.md)
+- [Research](research.md)
+- [Contributing](contributing.md)
 
-Ready to build your first agent harness?
-
-[📚 Read the Getting Started Guide →](./getting-started.md){ .md-button .md-button--primary }
-
-Or explore the documentation:
-
-- [**Core Concepts**](./concepts/index.md) — Understand execution states, dependencies, and recovery
-- [**API Reference**](./api/index.md) — Complete reference for all public APIs
-- [**Examples**](./examples/index.md) — Real-world usage patterns and recipes
-- [**Architecture**](./architecture.md) — Deep dive into design decisions
-
----
-
-## Design Philosophy
-
-Agent Harness is built on three core principles:
-
-1. **Compositional** — Systems are built from simple, composable pieces with clear interfaces
-2. **Observable** — Full visibility into execution state, dependencies, and decision-making
-3. **Recoverable** — Failures are learning opportunities; systems gracefully recover with minimal re-work
-
----
-
-## Project Status
-
-Agent Harness is in active development. We're working toward:
-
-- ✅ Core execution-state management
-- ✅ Dependency tracking and visualization
-- 🔄 Feedback-driven patch generation
-- 🔄 Multi-agent coordination
-- 🔧 Enhanced recovery strategies
-- 📅 Production hardening and optimization
-
----
-
-## Contributing
-
-We welcome contributions! Whether it's bug reports, feature suggestions, or code submissions, please check out our [Contributing Guide](./contributing.md).
-
----
-
-## License
-
-Agent Harness is released under the MIT License. See [LICENSE](./license.md) for details.
+MIT licence. See the [LICENSE](https://github.com/Automate-Capture/agent-harness/blob/master/LICENSE) file.

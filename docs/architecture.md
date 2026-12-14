@@ -1,174 +1,45 @@
 # Architecture
 
-## System Overview
-
-Agent Harness is a compositional execution-state management system for long-horizon agentic code generation loops. It enables agents to generate, execute, and iteratively refine Python code through a structured feedback loop. The system maintains a directed acyclic graph (DAG) of execution steps, tracks variable dependencies across steps, diagnoses failures through automated feedback interpretation, and generates targeted patches to fix broken steps. This architecture supports selective re-execution of affected downstream steps while preserving the outputs of unaffected upstream computations, enabling efficient refinement cycles in code generation workflows.
-
-## Module Dependency Graph
+Agent Harness has five modules in `src/agent_harness/`, about 480 lines in total. The package exports nothing at the top level except `__version__`; import each class from its module.
 
 ```mermaid
 graph TB
-    subgraph "Core State Management"
-        ESG["esg.ExecutionStateGraph"]
-    end
-    
-    subgraph "Analysis & Tracking"
-        DA["dependency_analyzer<br/>get_reads, get_writes<br/>infer_edges"]
-    end
-    
-    subgraph "Execution & Diagnosis"
-        EXE["executor.Executor<br/>execute, namespace"]
-        FI["feedback_interpreter<br/>diagnose"]
-    end
-    
-    subgraph "Patch Generation"
-        PG["patch_generator<br/>generate_patch"]
-    end
-    
-    DA -->|infers variable deps| ESG
-    EXE -->|populates execution state| ESG
-    FI -->|analyzes step failures| ESG
-    PG -->|generates fixes| ESG
-    FI -->|consumes StepResult| EXE
-    PG -->|consumes DiagnosisReport| FI
-    
-    style ESG fill:#e1f5ff
-    style DA fill:#f3e5f5
-    style EXE fill:#e8f5e9
-    style FI fill:#fff3e0
-    style PG fill:#fce4ec
+    DA["DependencyAnalyzer<br/>get_reads, get_writes, infer_edges"] -->|edges| ESG
+    EXE["StepExecutor<br/>execute, namespace"] -->|record_output| ESG["ExecutionStateGraph<br/>networkx DiGraph"]
+    EXE -->|StepResult| FI["FeedbackInterpreter<br/>diagnose"]
+    ESG -->|node source, ancestors| FI
+    FI -->|DiagnosisReport| CALLER["your agent loop"]
+    CALLER -->|source, error text| PG["PatchGenerator<br/>generate_patch"]
+    PG -->|PatchResult| CALLER
+    CALLER -->|add_step, add_edge| ESG
+    ESG -->|replay_from| CALLER
 ```
 
-## Module Descriptions
+The calling loop is yours: the library does not run a loop that diagnoses, patches and replays by itself. In the example in the [Quick Start](getting-started/quick-start.md) each call is made by hand.
 
-### `src/agent_harness/esg.py` – Execution State Graph
+## `esg.py`: ExecutionStateGraph
 
-The core state management module that models the execution history as a directed acyclic graph of computation steps.
+A `networkx.DiGraph`. A node id is `"<step_id>:<sha256 of the source>"`, so changing a step's source gives it a new node. Node fields: `step_id`, `source`, `source_hash`, `status`, `stdout`, `stderr`, `outputs` (name to `repr` string) and `wall_time`. `StepStatus` is one of `PENDING`, `RUNNING`, `SUCCESS`, `FAILED`, `STALE`.
 
-**Key Abstractions:**
-- **`StepStatus` (Enum)**: Tracks step lifecycle (`PENDING`, `EXECUTED`, `STALE`, `FAILED`)
-- **`ExecutionStateGraph`**: Main orchestrator class maintaining:
-  - Step metadata (source code, status, outputs)
-  - DAG topology with variable dependencies
-  - Execution namespace and memoized results
+- `add_step` creates a node with status `PENDING`. Adding a step id whose source changed removes the old node and its edges.
+- `add_edge(src_step_id, dst_step_id)` adds a dependency. The graph does not check for cycles.
+- `get_ancestors(step_id, variable_names=None)` returns the ancestor steps, or only those whose recorded outputs include one of the names. The order is not specified.
+- `get_subgraph_from(step_id)` returns the step and its descendants in topological order.
+- `mark_stale(step_id)` sets the step and all descendants to `STALE`.
+- `replay_from(step_id)` returns, from that subgraph, the steps whose status is `STALE`, `PENDING` or `FAILED`. It does not compare hashes; a changed step is `PENDING` because `add_step` created a new node.
 
-**Key Methods:**
-- `add_step(step_id, source)` – Register a new step with its source code
-- `add_edge(src_step_id, dst_step_id)` – Record explicit dependency between steps
-- `record_output(step_id, var_name, value)` – Store computed variable outputs
-- `get_ancestors(step_id, variable_names)` – Find all upstream steps that compute required variables (dependency backtracking)
-- `get_subgraph_from(step_id)` – List all downstream steps affected by a given step
-- `mark_stale(step_id)` – Propagate staleness to all dependent steps
-- `replay_from(step_id)` – Return list of steps to re-execute after a fix
-- `graph()` – Return underlying `networkx.DiGraph` for inspection
+## `dependency_analyzer.py`: DependencyAnalyzer
 
-**Role in System:** Serves as the single source of truth for execution state, enabling dependency-driven selective re-execution and failure diagnosis.
+Static methods built on `ast`. `get_reads` and `get_writes` return sets of names; an attribute access counts for its root name (`df.x = 1` writes `df`, `df.x` reads `df`). `infer_edges(steps)` takes `(step_id, source)` pairs in order and links each step to the last earlier step that wrote a name it reads.
 
----
+## `executor.py`: StepExecutor and StepResult
 
-### `src/agent_harness/dependency_analyzer.py` – Dependency Analysis
+`StepExecutor(esg).execute(step_id, source)` compiles the source, runs it with `exec` in one namespace shared by all steps, captures stdout and stderr, and records status, outputs and wall time on the graph. An exception is caught; its type, message and last traceback line number go into the returned `StepResult`. Output names are those new in the namespace after the step; a step that only rebinds an existing name records no output for it. There is no sandbox and no timeout.
 
-Static analysis module for extracting variable read/write dependencies from Python source code.
+## `feedback_interpreter.py`: FeedbackInterpreter and DiagnosisReport
 
-**Key Functions:**
-- `get_reads(source: str) -> set[str]` – Extract all variable names read by the code (using AST analysis)
-- `get_writes(source: str) -> set[str]` – Extract all variable names written/assigned by the code
-- `infer_edges(steps: list[tuple[str, str]]) -> list[tuple[str, str]]` – Given step IDs and source code, infer implicit variable-based edges and return edge list
+`diagnose(step_result, esg)` takes the failing line from the step's source, parses the names it reads, and asks the graph for ancestors whose outputs include those names. `recommended_patch_target` is the last of those ancestors, which can be an earlier step than the one that failed; in the Quick Start example it is `load`, while the undefined name belongs to `scale`.
 
-**Role in System:** Powers automatic dependency inference when explicit edges are not provided. Enables the system to determine which steps must re-execute based on variable flow without user annotation.
+## `patch_generator.py`: PatchGenerator and PatchResult
 
----
-
-### `src/agent_harness/executor.py` – Execution Engine
-
-Executes individual steps in the current execution namespace and captures results.
-
-**Key Abstractions:**
-- **`StepResult` (Pydantic BaseModel)**: Immutable result container with:
-  - `step_id: str` – Identifier of executed step
-  - `success: bool` – Whether execution succeeded
-  - `output: dict[str, Any]` – Computed variables
-  - `error: str | None` – Exception message if failed
-  - `traceback: str | None` – Full stack trace if failed
-
-- **`Executor`**: Stateful executor class
-
-**Key Methods:**
-- `namespace() -> dict[str, Any]` – Return accumulated variable namespace from all prior successful executions
-- `execute(step_id, source) -> StepResult` – Execute source code in current namespace, capture output, return result
-
-**Role in System:** Isolates execution logic and provides structured result representation for downstream diagnosis and patching.
-
----
-
-### `src/agent_harness/feedback_interpreter.py` – Failure Diagnosis
-
-Analyzes execution failures and produces structured diagnostic reports for patch generation.
-
-**Key Abstractions:**
-- **`DiagnosisReport` (Pydantic BaseModel)**: Structured failure analysis with:
-  - `step_id: str` – Failed step ID
-  - `error_type: str` – Category of error (e.g., `NameError`, `TypeError`, `RuntimeError`)
-  - `error_message: str` – Exception message
-  - `root_cause: str` – Natural language analysis of likely root cause
-  - `affected_variables: list[str]` – Variables the step tried to compute
-  - `missing_dependencies: list[str]` – Variables referenced but not in namespace
-  - `suggestions: list[str]` – Actionable fix suggestions
-
-**Key Functions:**
-- `diagnose(step_result: StepResult, esg: ExecutionStateGraph) -> DiagnosisReport` – Analyze a failed `StepResult` in context of execution history and produce diagnostic report
-
-**Role in System:** Bridges execution failures and patch generation by providing structured, actionable feedback that patch generators consume.
-
----
-
-### `src/agent_harness/patch_generator.py` – Patch Generation
-
-Generates corrected source code based on diagnosis reports.
-
-**Key Abstractions:**
-- **`PatchResult` (Pydantic BaseModel)**: Patch proposal with:
-  - `step_id: str` – Step being patched
-  - `original_source: str` – Original (broken) code
-  - `patched_source: str` – Corrected code
-  - `explanation: str` – Why the patch was generated
-  - `confidence: float` – Confidence score [0, 1]
-
-**Key Functions:**
-- `generate_patch(diagnosis_report: DiagnosisReport, esg: ExecutionStateGraph) -> PatchResult` – Given a diagnostic report, generate a corrected version of the step's source code
-
-**Role in System:** Consumes structured diagnostics and synthesizes improved code using code generation strategies (prompting, rule-based rewrites, etc.).
-
----
-
-### `src/agent_harness/__init__.py` – Package Exports
-
-Provides top-level API for importing all public classes and functions.
-
-**Exports:**
-- `ExecutionStateGraph`, `StepStatus`
-- `Executor`, `StepResult`
-- `DiagnosisReport`, `diagnose`
-- `PatchResult`, `generate_patch`
-- `get_reads`, `get_writes`, `infer_edges`
-
----
-
-### `tests/` – Test Suite
-
-- **`tests/__init__.py`**: Test package marker
-- **`tests/conftest.py`**: Pytest fixtures and shared test utilities (e.g., sample code snippets, mock `Executor` instances, pre-built `ExecutionStateGraph` fixtures)
-
----
-
-## Data Flow
-
-```
-┌─────────────────────────────────────────────────────────────────────┐
-│                        EXECUTION LOOP                               │
-└─────────────────────────────────────────────────────────────────────┘
-
-1. STEP REGISTRATION
-   Agent generates step source code
-        ↓
-   esg.
+`generate_patch(original_source, error_description, output_schema_constraints=None, execution_context_summary=None)`. With an API key (argument or `OPENAI_API_KEY`) it sends one prompt to an OpenAI chat model (default `gpt-4o`, optional `base_url`) and expects JSON with `patched_source`, `changed_variables` and `explanation`; the patched source must parse. Without a key it applies a rule-based patch: for `name 'x' is not defined` it inserts `x = None` as the first line. A `ZeroDivisionError` is only noted in the explanation; the source is not changed.

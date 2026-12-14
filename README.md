@@ -2,7 +2,7 @@
 
 Agent Harness is a small Python library that keeps the code steps an AI agent has written as a graph of what reads what, so that after a failure only the steps that failed or depend on a failed one need to run again.
 
-> **Status:** an experimental implementation from the Research Radar pipeline, installed from source. It is about 480 lines, has one test file with 33 test functions, and records no measurements: nothing here shows how much re-execution it saves in practice. The paper in the repository is a design write-up, not an evaluation. Published code alone does not establish independent reproduction or production readiness.
+> **Status:** an experimental implementation from the Research Radar pipeline, installed from source. It is about 480 lines, has 35 test functions in two test files, and records no measurements: nothing here shows how much re-execution it saves in practice. The paper in the repository is a design write-up, not an evaluation. Published code alone does not establish independent reproduction or production readiness.
 
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 [![Python 3.10+](https://img.shields.io/badge/python-3.10%2B-blue.svg)](pyproject.toml)
@@ -23,10 +23,9 @@ A code-writing agent usually works in steps: load the data, transform it, summar
 git clone https://github.com/Automate-Capture/agent-harness.git
 cd agent-harness
 pip install -e ".[dev]"
-pip install networkx
 ```
 
-Python 3.10 or later. The repository is `agent-harness`; the Python package is **`agent_harness`** (in `src/`). `networkx` is imported by `esg.py` but is not listed in `pyproject.toml`, so install it yourself. The optional LLM patch path also needs `openai`, which is not listed either.
+Python 3.10 or later. The repository is `agent-harness`; the Python package is **`agent_harness`** (in `src/`). The optional LLM patch path also needs `openai`: `pip install -e ".[llm]"`.
 
 ## Try it
 
@@ -117,11 +116,11 @@ esg.graph                                            # property: the networkx Di
 
 ### Tests
 
-`tests/test_agent_harness.py` (pytest; `pip install -e ".[dev]"` then `pytest tests/`).
+`tests/` (pytest; `pip install -e ".[dev]"` then `pytest tests/`).
 
 ## Paper
 
-The repository includes a short paper by the project author, `paper/main.tex` (title: "Code as Agent Harness: A Compositional Execution-State Management System for Long-Horizon Agentic Code Generation"; no PDF is committed, only the LaTeX source and its build files), and `docs/research.md` with the same title. Neither names an external paper this code reimplements. The documentation site is at <https://automate-capture.github.io/agent-harness/>.
+The repository includes a short paper by the project author, `paper/main.tex` (title: "Code as Agent Harness: A Compositional Execution-State Management System for Long-Horizon Agentic Code Generation"; the PDF is `paper/AgentHarness-Young2026.pdf`, with a December 2026 correction section listing what the first version got wrong), and `docs/research.md` with the same title. Neither names an external paper this code reimplements. The documentation site is at <https://automate-capture.github.io/agent-harness/>.
 
 ## Contributing and licence
 

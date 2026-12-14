@@ -1,8 +1,6 @@
 # Contributing
 
-Thank you for your interest in contributing to Agent Harness!
-
-## Development Setup
+## Development setup
 
 ```bash
 git clone https://github.com/Automate-Capture/agent-harness.git
@@ -10,32 +8,23 @@ cd agent-harness
 pip install -e ".[dev]"
 ```
 
-## Running Tests
+## Running tests
 
 ```bash
 pytest tests/
 ```
 
-## Code Style
+## Code style
 
-- Follow PEP 8 conventions
-- Add type hints to all function signatures
-- Write docstrings (Google style) for public functions
-- Include unit tests for new functionality
+The repository configures `ruff` in `pyproject.toml` (line length 100, rules E, F, W, I, UP). Add tests for new behaviour.
 
-## Pull Request Process
+## Pull requests
 
-1. Fork the repository
-2. Create a feature branch (`git checkout -b feature/your-feature`)
-3. Make your changes with tests
-4. Run the test suite: `pytest tests/`
-5. Commit with a descriptive message
-6. Push and open a Pull Request
+1. Fork the repository and create a branch.
+2. Make the change with a test.
+3. Run `pytest tests/`.
+4. Open a pull request.
 
-## Reporting Issues
+## Reporting issues
 
-Please include:
-- Description of the problem
-- Steps to reproduce
-- Expected vs actual behavior
-- Python version and OS
+Include a description of the problem, the steps to reproduce it, the expected and actual behaviour, and the Python version and operating system.
