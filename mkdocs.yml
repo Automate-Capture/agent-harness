@@ -79,3 +79,6 @@ nav:
   - API Reference: reference.md
   - Research: research.md
   - Contributing: contributing.md
+
+exclude_docs: |
+  assets/figures/src/
