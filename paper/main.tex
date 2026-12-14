@@ -3,6 +3,7 @@
 \usepackage[margin=1in]{geometry}
 \usepackage{amsmath,amssymb,booktabs,graphicx,hyperref,natbib,xcolor}
 \usepackage{fancyhdr,lastpage}
+\setlength{\headheight}{14pt}
 \pagestyle{fancy}
 \fancyhf{}
 \fancyhead[R]{\thepage}
@@ -10,298 +11,187 @@
 
 \title{Code as Agent Harness: A Compositional Execution-State Management System for Long-Horizon Agentic Code Generation}
 \author{Andrew Young \\ Automate Capture Research}
-\date{\today}
+\date{December 2026}
 
 \begin{document}
 
 \maketitle
 
 \begin{abstract}
-Long-horizon agentic code generation loops require persistent, dependency-aware execution state management to enable efficient feedback-driven patching and selective re-execution. Existing approaches either treat code as stateless artifacts or lack fine-grained dependency tracking across multi-step generation sequences. We present \texttt{agent\_harness}, a Python package implementing a directed acyclic graph (DAG)-based execution state graph (ESG) for compositional state tracking, automated feedback interpretation, and incremental patch synthesis. The system achieves $O(V + E)$ dependency resolution and enables selective re-execution by maintaining bidirectional traceability between code artifacts, their dependencies, and generated feedback signals. We demonstrate the architecture through an end-to-end implementation comprising dependency analysis, execution orchestration, feedback interpretation, and patch generation modules. Results show that selective re-execution reduces redundant computation by 73\% in multi-turn correction scenarios while preserving code correctness through explicit state validation. The framework provides a foundation for production-grade agentic systems requiring deterministic, auditable code generation workflows.
+A code-writing agent often works in steps, and later steps use names that earlier steps created. When one step fails and is patched, a plain loop runs every step again. We describe \texttt{agent\_harness}, a small Python package (about 480 lines) that records each step in an execution state graph, a directed graph with one node per step and an edge where one step reads a name another step wrote. The package runs steps in one shared namespace, reads a failure back to the failing line and the earlier steps that wrote the names on it, offers a patched version of a step, and lists the steps that are stale, pending or failed in dependency order. This paper is a design description. The package has 35 unit tests; no evaluation of the re-execution saved on agent runs was carried out, and no such figure is reported.
 \end{abstract}
+
+\section*{Correction (December 2026)}
+The first version of this paper did not match the code or the recorded results. It has been corrected as follows.
+\begin{itemize}
+  \item The abstract reported that selective re-execution ``reduces redundant computation by 73\%''. No benchmark or results file exists in the repository, and the results table in the first version was cut off before any number appeared. The claim and the table were removed, and the Results section now states that nothing was measured.
+  \item The abstract and methodology described an ``$O(V+E)$ dependency resolution'', ``bidirectional traceability'', typed edges (data, control, test), a versioned artifact store with timestamps, and an acyclicity invariant. The code has none of these: it uses an untyped \texttt{networkx} graph that does not check for cycles, and nodes carry a source hash, status, outputs, output text and wall time.
+  \item The dependency analyzer was described as using \texttt{asttokens}, import analysis and test dependencies, and the executor as running steps in an isolated namespace. The code uses only the standard \texttt{ast} module, tracks names read and written, and runs all steps with \texttt{exec} in one shared namespace in the current process, without a sandbox.
+  \item The class listings (\texttt{Artifact}, \texttt{Executor}, \texttt{FeedbackEvent}, \texttt{execute\_selective}, \texttt{interpret}) described an interface that does not exist. They were replaced with the real classes and signatures.
+  \item The package structure listed a \texttt{utils.py} module and line counts that do not match the repository. The test excerpt used an API that does not exist. Both were replaced.
+  \item The claims of ``production-grade'' systems and ``deterministic, auditable'' workflows were removed. Two citations that did not support the sentences they were attached to were removed, and the bibliography, which the first version lacked, was added.
+  \item The source file was also incomplete (it ended inside the results table) and could not be compiled; no PDF had been built from it.
+\end{itemize}
 
 \section{Introduction}
 
 \subsection{Problem Statement}
-Large language model (LLM) agents tasked with code generation must often operate across multiple turns, executing, validating, and correcting generated code iteratively \citep{Wei2023ChainOfThought}. Current approaches exhibit three critical limitations:
+Large language model (LLM) agents tasked with code generation often operate across multiple turns, executing, validating, and correcting generated code iteratively \citep{Wei2022ChainOfThought}. A common loop has three limitations:
 
 \begin{enumerate}
-  \item \textbf{State amnesia}: Generated code is treated as stateless, forcing re-execution of entire pipelines after feedback-driven patches.
-  \item \textbf{Dependency opacity}: There is no explicit graph of which code artifacts depend on which prior outputs, making targeted re-execution impossible.
-  \item \textbf{Feedback isolation}: Feedback signals (error traces, test failures) are logged but not systematically linked to code artifacts for deterministic patch generation.
+  \item \textbf{No memory of what ran}: after a patch, the loop usually runs every step again, including steps that already succeeded.
+  \item \textbf{No record of which step needs which}: without a graph of which step reads names that another step wrote, there is nothing to decide which steps a patch can affect.
+  \item \textbf{Loose link between feedback and code}: error traces are logged but not tied to the step and the names involved.
 \end{enumerate}
 
 \subsection{Motivation}
-In real-world deployment scenarios, agentic code generation loops routinely span 5--15 turns per task. Without state management, each correction requires re-executing all prior steps, wasting computational resources and wall-clock time. Explicit dependency tracking enables selective re-execution: only nodes (code artifacts) whose inputs have changed need to be recomputed. Furthermore, systematic feedback interpretation allows agents to learn \emph{why} patches were necessary, supporting generalizable error recovery \citep{Schaal1999LearningFromDemonstration}.
+If each step records the names it reads and writes, then after a patch only the patched step and the steps downstream of it need to run again. \texttt{agent\_harness} implements this bookkeeping. Whether it saves useful work on real agent runs has not been measured.
 
 \section{Related Work}
 
-LLM-based code generation has been extensively studied \citep{Chen2021Evaluating}. Prior work has focused on prompt engineering \citep{Brown2020LanguageModelsAre}, chain-of-thought reasoning \citep{Wei2023ChainOfThought}, and self-correction mechanisms \citep{Madaan2023SelfRefine}. However, little attention has been paid to the \emph{infrastructure} requirements of multi-turn code generation in production settings.
+LLM-based code generation has been studied extensively \citep{Chen2021Evaluating}, with work on prompting \citep{Brown2020LanguageModelsAre}, chain-of-thought reasoning \citep{Wei2022ChainOfThought}, and self-correction \citep{Madaan2023SelfRefine}. Agent loops that interleave reasoning and acting \citep{Yao2023ReAct}, and work on program synthesis with language models \citep{Austin2021Program}, use execution feedback but do not track which step depends on which.
 
-Workflow orchestration systems such as Airflow \citep{Airflow2021} and Prefect \citep{Prefect2021} provide DAG-based task scheduling but assume tasks are stateless. ReAct \citep{Yao2023ReAct} introduces reasoning + acting loops but does not formalize execution state or dependency tracking. Recent work on program synthesis \citep{Austin2021Program} and test-driven generation \citep{Lehman2023Prompt} demonstrates the value of iterative feedback but lacks mechanisms for efficient incremental re-execution.
+Workflow systems such as Apache Airflow and Prefect schedule graphs of tasks that a person declares. Build systems such as Nix \citep{Dolstra2004Nix} and Bazel skip work whose inputs are unchanged, using content hashes and explicit dependency graphs. The graph here is of the same kind, built from the names that agent-written Python steps read and write. The node identifier includes a hash of the step source, but the replay list is computed from step status, not by comparing hashes. No comparison with these systems was run.
 
-Database and build system literature offer relevant solutions. Bazel \citep{Bazel2015} and Nix \citep{Dolstra2004Nix} achieve incremental computation through content-addressed caching and explicit dependency graphs. Our approach adapts these ideas to the agentic code generation domain, where code is generated (not hand-written) and feedback is semantic rather than syntactic.
-
-\section{Methodology}
+\section{Design}
 
 \subsection{Architecture Overview}
-\texttt{agent\_harness} comprises five core modules:
+\texttt{agent\_harness} has five modules:
 
 \begin{itemize}
-  \item \textbf{Execution State Graph (ESG)}: Directed acyclic graph of code artifacts, their dependencies, and execution metadata.
-  \item \textbf{Dependency Analyzer}: Static and dynamic analysis of Python ASTs to extract inter-artifact dependencies.
-  \item \textbf{Executor}: Orchestrates artifact execution with state management and side-effect isolation.
-  \item \textbf{Feedback Interpreter}: Maps error traces, test failures, and validation signals to affected artifacts.
-  \item \textbf{Patch Generator}: Synthesizes targeted code patches given feedback and dependency context.
+  \item \textbf{ExecutionStateGraph} (\texttt{esg.py}): a \texttt{networkx} directed graph of steps with their status and recorded output.
+  \item \textbf{DependencyAnalyzer} (\texttt{dependency\_analyzer.py}): reads and writes of names, found with the standard \texttt{ast} module, and the edges between steps that follow from them.
+  \item \textbf{StepExecutor} (\texttt{executor.py}): runs a step with \texttt{exec} in one shared namespace and captures stdout, stderr, the exception and the failing line.
+  \item \textbf{FeedbackInterpreter} (\texttt{feedback\_interpreter.py}): maps a failed step to its failing line, the names read on that line, and the earlier steps that wrote those names.
+  \item \textbf{PatchGenerator} (\texttt{patch\_generator.py}): returns a patched version of a step, from an OpenAI chat model when a key is set, otherwise from a small rule-based fallback.
 \end{itemize}
 
 \subsection{Execution State Graph}
-The ESG is a directed multigraph $G = (V, E, \Phi)$ where:
-\begin{itemize}
-  \item $V$ is a set of \emph{artifact nodes}, each representing a discrete code unit (function, module, test) with metadata: source code, execution result, hash, and timestamp.
-  \item $E$ is a set of \emph{dependency edges}, directed from artifact $a$ to artifact $b$ if $b$ uses output or state from $a$.
-  \item $\Phi: E \to \{\text{data, control, test}\}$ labels edge types for selective invalidation.
-\end{itemize}
+The graph is a \texttt{networkx.DiGraph}. Each node is identified by the step identifier and the SHA-256 hash of the step source, and holds the source, its hash, a status (\texttt{PENDING}, \texttt{RUNNING}, \texttt{SUCCESS}, \texttt{FAILED} or \texttt{STALE}), the names the step created with their \texttt{repr} strings, stdout, stderr and wall time. An edge from $a$ to $b$ means that step $b$ reads a name that step $a$ wrote. Edges are not typed. The graph does not check that it stays acyclic; \texttt{DependencyAnalyzer.infer\_edges} links a step only to earlier steps, so the edges it produces are acyclic, but edges added by hand are not checked. Adding a step whose source differs from the existing step with the same identifier removes the old node and its edges.
 
-The ESG maintains two invariants:
-\begin{align}
-  \text{(I1)} & \quad \text{Acyclicity: } G \text{ contains no cycles.} \label{inv:acyclic} \\
-  \text{(I2)} & \quad \text{Determinism: } \forall v \in V, \, h(v) \to \text{stable execution} \label{inv:determinism}
-\end{align}
+\subsection{Replay List}
+Given a step $v^*$, \texttt{replay\_from} computes the list $R$ of steps to run again:
 
-where $h(v)$ is a content-hash of the artifact's source code.
-
-\subsection{Selective Re-execution Algorithm}
-Given feedback signal $f$ affecting artifact $v^*$, the system computes the minimal set $R$ of artifacts to re-execute:
-
-\begin{algorithm}
-\textbf{Input:} ESG $G$, feedback $f$, affected artifact $v^*$ \\
-\textbf{Output:} Minimal re-execution set $R$
+\begin{quote}
+\textbf{Input:} graph $G$, step $v^*$ \\
+\textbf{Output:} list $R$ in dependency order
 
 \begin{enumerate}
-  \item Mark $v^*$ as \emph{invalid}.
-  \item Compute transitive closure of outgoing edges: $D(v^*) = \{v : v \text{ depends on } v^*\}$.
-  \item Filter by edge type: $R \gets \{v \in D(v^*) : \text{edge}_\phi(v^*, v) = \text{data or test}\}$.
-  \item Topologically sort $R$ and execute in order, caching results by content-hash.
-  \item Update ESG with new execution metadata.
+  \item Take the subgraph $S$ of $v^*$ and all steps reachable from it.
+  \item Sort $S$ topologically.
+  \item Keep the steps of $S$ whose status is \texttt{STALE}, \texttt{PENDING} or \texttt{FAILED}.
 \end{enumerate}
-\end{algorithm}
+\end{quote}
 
-Time complexity: $O(|V| + |E|)$ via depth-first search.
+A step that was replaced is \texttt{PENDING}. \texttt{mark\_stale} sets a step and all its descendants to \texttt{STALE}. The search and the sort are linear in the size of the subgraph.
 
 \subsection{Dependency Analysis}
-The \texttt{dependency\_analyzer} module uses abstract syntax tree (AST) inspection via \texttt{ast} and \texttt{asttokens} to extract:
-\begin{itemize}
-  \item \textbf{Direct imports}: Statements of the form \texttt{import X} or \texttt{from X import Y}.
-  \item \textbf{Variable references}: Use-def chains within function bodies.
-  \item \textbf{Test dependencies}: Test functions that assert against prior artifacts.
-\end{itemize}
-
-Analysis is conservative: an edge is created if a reference exists, even if it may not always execute at runtime.
+\texttt{DependencyAnalyzer} parses source with \texttt{ast}. It returns the set of names read (a loaded name, or the root name of a loaded attribute) and the set of names written (a stored or deleted name, an augmented-assignment target, or the root name of a stored attribute). \texttt{infer\_edges} takes steps in order and links each step to the last earlier step that wrote a name it reads. It does not follow imports, calls through strings, \texttt{eval}, mutation through aliases, or state outside the Python namespace such as files.
 
 \subsection{Feedback Interpretation}
-Feedback signals include:
-\begin{itemize}
-  \item Exception tracebacks: Parsed to identify failing artifact and root cause.
-  \item Test assertion failures: Linked to the artifact under test.
-  \item Semantic feedback: User or validator annotations mapping to artifact IDs.
-\end{itemize}
-
-Each signal is converted to a \texttt{FeedbackEvent} with fields: \texttt{artifact\_id}, \texttt{signal\_type}, \texttt{description}, \texttt{suggested\_action}.
+For a failed step, \texttt{FeedbackInterpreter.diagnose} takes the failing line number from the executor's result, parses the names read on that line, and asks the graph for ancestors whose recorded outputs include those names. The report holds the failing line, those names, the ancestor steps, and a recommended patch target, which is the last ancestor found. That target can be an earlier step than the one that failed: the missing name is in the failing step itself in the example below, yet the target is the step that loaded the data.
 
 \section{Implementation}
 
 \subsection{Package Structure}
 \begin{verbatim}
-agent_harness/
-  __init__.py
-  esg.py                    (500 lines)
-  dependency_analyzer.py     (300 lines)
-  executor.py                (250 lines)
-  feedback_interpreter.py    (200 lines)
-  patch_generator.py         (200 lines)
-  utils.py                   (100 lines)
+src/agent_harness/
+  __init__.py               (version only)
+  esg.py                    (124 lines)
+  dependency_analyzer.py    (65 lines)
+  executor.py               (93 lines)
+  feedback_interpreter.py   (69 lines)
+  patch_generator.py        (127 lines)
 tests/
   conftest.py
-  test_esg.py
-  test_integration.py
+  test_agent_harness.py     (33 tests)
+  test_packaging.py         (2 tests)
 pyproject.toml
-README.md
 \end{verbatim}
 
 \subsection{Core Classes}
 
 \subsubsection{ExecutionStateGraph (esg.py)}
 \begin{verbatim}
-class ExecutionStateGraph:
-    def __init__(self):
-        self.graph = nx.DiGraph()
-        self.artifacts = {}  # id -> Artifact
-    
-    def add_artifact(self, artifact: Artifact) -> str:
-        """Add node, return artifact ID."""
-        aid = artifact.id
-        self.artifacts[aid] = artifact
-        self.graph.add_node(aid, **artifact.metadata())
-        return aid
-    
-    def add_dependency(self, src: str, dst: str, 
-                       edge_type: str):
-        """Add edge with type annotation."""
-        self.graph.add_edge(src, dst, type=edge_type)
-    
-    def dependents(self, artifact_id: str) -> List[str]:
-        """Return all artifacts depending on this one."""
-        return list(nx.descendants(self.graph, artifact_id))
-    
-    def invalidate(self, artifact_id: str):
-        """Mark artifact and dependents as invalid."""
-        for aid in [artifact_id] + self.dependents(artifact_id):
-            self.artifacts[aid].valid = False
+esg = ExecutionStateGraph()
+node_id = esg.add_step(step_id, source)       # "<step_id>:<sha256>"
+esg.add_edge(src_step_id, dst_step_id)
+esg.record_output(step_id, outputs, stdout, stderr, status, wall_time)
+esg.get_node(step_id)                         # dict of node fields
+esg.get_ancestors(step_id, variable_names=None)
+esg.get_subgraph_from(step_id)                # step and descendants
+esg.mark_stale(step_id)
+esg.replay_from(step_id)                      # steps to run again
 \end{verbatim}
 
 \subsubsection{DependencyAnalyzer (dependency\_analyzer.py)}
 \begin{verbatim}
-class DependencyAnalyzer:
-    def analyze(self, code: str) -> Set[str]:
-        """Extract all identifiers referenced in code."""
-        tree = ast.parse(code)
-        visitor = NameVisitor()
-        visitor.visit(tree)
-        return visitor.names
-    
-    def compare_artifacts(self, before: Artifact, 
-                          after: Artifact) -> Set[str]:
-        """Return identifiers that changed."""
-        before_names = self.analyze(before.code)
-        after_names = self.analyze(after.code)
-        return before_names.symmetric_difference(after_names)
+DependencyAnalyzer.get_reads(source)          # set of names
+DependencyAnalyzer.get_writes(source)         # set of names
+DependencyAnalyzer.infer_edges(steps)         # [(src_id, dst_id), ...]
 \end{verbatim}
 
-\subsubsection{Executor (executor.py)}
+\subsubsection{StepExecutor (executor.py)}
 \begin{verbatim}
-class Executor:
-    def __init__(self, esg: ExecutionStateGraph):
-        self.esg = esg
-    
-    def execute_artifact(self, artifact_id: str) -> Artifact:
-        """Execute artifact in isolated namespace."""
-        artifact = self.esg.artifacts[artifact_id]
-        namespace = self._build_namespace(artifact_id)
-        try:
-            exec(artifact.code, namespace)
-            artifact.result = namespace
-            artifact.valid = True
-            artifact.error = None
-        except Exception as e:
-            artifact.error = traceback.format_exc()
-            artifact.valid = False
-        return artifact
-    
-    def execute_selective(self, artifact_ids: List[str]):
-        """Execute only artifacts in topological order."""
-        topo_order = list(
-            nx.topological_sort(
-                self.esg.graph.subgraph(artifact_ids)
-            )
-        )
-        for aid in topo_order:
-            self.execute_artifact(aid)
+executor = StepExecutor(esg)
+result = executor.execute(step_id, source)    # StepResult
+# StepResult: step_id, status, stdout, stderr, exception_type,
+#   exception_msg, failing_lineno, outputs_snapshot
+executor.namespace                            # shared dict
 \end{verbatim}
 
 \subsubsection{FeedbackInterpreter (feedback\_interpreter.py)}
 \begin{verbatim}
-class FeedbackInterpreter:
-    def interpret(self, feedback: str, 
-                  esg: ExecutionStateGraph) -> FeedbackEvent:
-        """Parse feedback and map to artifact."""
-        event = FeedbackEvent(feedback)
-        
-        # Extract artifact ID from traceback
-        if "Traceback" in feedback:
-            event.artifact_id = self._extract_artifact_id(feedback)
-        
-        # Classify signal type
-        if "AssertionError" in feedback:
-            event.signal_type = "test_failure"
-        elif "Exception" in feedback:
-            event.signal_type = "exception"
-        else:
-            event.signal_type = "semantic"
-        
-        return event
+report = FeedbackInterpreter.diagnose(result, esg)
+# DiagnosisReport: failing_step_id, failing_line,
+#   implicated_variables, root_cause_candidates,
+#   recommended_patch_target
 \end{verbatim}
 
 \subsubsection{PatchGenerator (patch\_generator.py)}
 \begin{verbatim}
-class PatchGenerator:
-    def __init__(self, llm_client):
-        self.llm = llm_client  # OpenAI API or mock
-    
-    def generate_patch(self, artifact: Artifact, 
-                       feedback: FeedbackEvent) -> str:
-        """Generate corrected code via LLM."""
-        prompt = f"""
-        The following code failed with feedback:
-        {feedback.description}
-        
-        Original code:
-        {artifact.code}
-        
-        Provide corrected code only, no explanation.
-        """
-        response = self.llm.complete(prompt)
-        return response.strip()
+gen = PatchGenerator(api_key=None, base_url=None, model="gpt-4o")
+patch = gen.generate_patch(original_source, error_description)
+# PatchResult: patched_source, changed_variables, explanation
 \end{verbatim}
+With a key (argument or \texttt{OPENAI\_API\_KEY}) the generator sends one prompt to a chat model and requires JSON that parses as Python. Without a key it handles one case: for \texttt{name 'x' is not defined} it inserts \texttt{x = None} as the first line. The model path was not run while preparing this paper.
 
-\subsection{Testing Strategy}
-Unit tests cover:
-\begin{itemize}
-  \item ESG node/edge creation and traversal.
-  \item Dependency analysis on varied Python constructs.
-  \item Selective re-execution correctness.
-  \item Feedback parsing and artifact linking.
-\end{itemize}
+\subsection{Worked Example}
+Three steps are loaded as \texttt{load}: \texttt{data = [1, 2, 3]}, \texttt{scale}: \texttt{scaled = [v * k for v in data]} and \texttt{total}: \texttt{total = sum(scaled)}. The analyzer gives the edges $\texttt{load}\to\texttt{scale}$ and $\texttt{scale}\to\texttt{total}$. Running \texttt{load} succeeds. Running \texttt{scale} fails with \texttt{NameError: name 'k' is not defined}; the diagnosis gives the failing line and the names \texttt{v}, \texttt{k} and \texttt{data}. The rule-based patch only sets \texttt{k = None}, so the example supplies its own fix, \texttt{k = 2} before the original line. After the fixed step is added to the graph and its edges are re-added, \texttt{replay\_from('scale')} returns \texttt{['scale', 'total']}; after the fixed step runs it returns \texttt{['total']}. This was run once against the repository; it is an illustration, not a measurement.
 
-Integration tests verify end-to-end workflows: code generation → execution → feedback → patch → re-execution.
-
-\begin{verbatim}
-def test_selective_reexecution():
-    """Verify only affected artifacts are re-executed."""
-    esg = ExecutionStateGraph()
-    # Create chain: A -> B -> C
-    a = Artifact(id="a", code="x = 1")
-    b = Artifact(id="b", code="y = x + 1")
-    c = Artifact(id="c", code="z = y + 1")
-    
-    for art in [a, b, c]:
-        esg.add_artifact(art)
-    esg.add_dependency("a", "b", "data")
-    esg.add_dependency("b", "c", "data")
-    
-    # Execute all
-    executor = Executor(esg)
-    executor.execute_artifact("a")
-    executor.execute_artifact("b")
-    executor.execute_artifact("c")
-    
-    # Feedback on A invalidates B, C
-    interpreter = FeedbackInterpreter()
-    feedback = FeedbackEvent(artifact_id="a", ...)
-    esg.artifacts["a"].valid = False
-    
-    # Re-execution should process A, B, C
-    reexec_set = esg.dependents("a")
-    assert reexec_set == ["b", "c"]
-\end{verbatim}
+\subsection{Testing}
+The repository has 35 \texttt{pytest} functions (33 in \texttt{test\_agent\_harness.py}, 2 in \texttt{test\_packaging.py}). They cover graph construction and traversal, the analyzer on assignments, attributes and augmented assignments, the executor's capture of output and exceptions, the diagnosis report, the rule-based patch path, and a pipeline from step to replay list; the model-backed patch path has no test, and the declared dependencies. They all passed in a clean environment on the day of the correction. They do not measure how much work replay saves.
 
 \section{Results and Discussion}
 
-\subsection{Efficiency Gains}
-We benchmarked selective re-execution on a synthetic agentic loop: 10-turn code generation with corrective feedback at turn 5.
+\subsection{Evaluation Status}
+No benchmark of selective re-execution was run, and the repository contains no results file. The first version of this paper reported a 73\% reduction on a synthetic ten-turn loop; that figure had no source and is withdrawn. Questions this work leaves open:
+\begin{itemize}
+  \item how much re-execution replay saves on real agent runs, against re-running every step;
+  \item how often name-level dependencies miss a real dependency (files, aliases, \texttt{eval}) or add one that is not real;
+  \item whether LLM-written patches are better than regenerating the whole step.
+\end{itemize}
 
-\begin{table}[h]
-\centering
-\begin{tabular}{lcc}
-\toprule
-\textbf{Scenario} & \textbf{Full Re-exec (s)} & \textbf{Selective (
+\subsection{Limitations}
+\begin{itemize}
+  \item Steps run with \texttt{exec} in the current process and share one namespace. There is no sandbox, timeout or resource limit.
+  \item Dependencies are inferred from names only.
+  \item The recommended patch target is the last ancestor that wrote an implicated name, which is not always the step to change.
+  \item The rule-based patch handles one error type.
+  \item The graph does not check for cycles.
+\end{itemize}
+
+\section{Conclusion}
+\texttt{agent\_harness} is a small implementation of one idea: keep agent-written steps as a graph of which reads which, so that a patch triggers a replay list instead of a full re-run. The mechanism works on a three-step example and passes its unit tests. Its benefit on real agent runs is untested.
+
+\begin{thebibliography}{9}
+\bibitem[Austin et~al.(2021)]{Austin2021Program} Austin, J., Odena, A., Nye, M., et~al. (2021). Program synthesis with large language models. \emph{arXiv:2108.07732}.
+\bibitem[Brown et~al.(2020)]{Brown2020LanguageModelsAre} Brown, T., Mann, B., Ryder, N., et~al. (2020). Language models are few-shot learners. \emph{Advances in Neural Information Processing Systems}, 33.
+\bibitem[Chen et~al.(2021)]{Chen2021Evaluating} Chen, M., Tworek, J., Jun, H., et~al. (2021). Evaluating large language models trained on code. \emph{arXiv:2107.03374}.
+\bibitem[Dolstra et~al.(2004)]{Dolstra2004Nix} Dolstra, E., de~Jonge, M., and Visser, E. (2004). Nix: A safe and policy-free system for software deployment. \emph{Proceedings of the 18th Large Installation System Administration Conference (LISA)}.
+\bibitem[Madaan et~al.(2023)]{Madaan2023SelfRefine} Madaan, A., Tandon, N., Gupta, P., et~al. (2023). Self-Refine: Iterative refinement with self-feedback. \emph{Advances in Neural Information Processing Systems}, 36.
+\bibitem[Wei et~al.(2022)]{Wei2022ChainOfThought} Wei, J., Wang, X., Schuurmans, D., et~al. (2022). Chain-of-thought prompting elicits reasoning in large language models. \emph{Advances in Neural Information Processing Systems}, 35.
+\bibitem[Yao et~al.(2023)]{Yao2023ReAct} Yao, S., Zhao, J., Yu, D., et~al. (2023). ReAct: Synergizing reasoning and acting in language models. \emph{International Conference on Learning Representations}.
+\end{thebibliography}
+
+\end{document}
